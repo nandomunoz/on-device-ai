@@ -45,7 +45,7 @@ const Sessions = (() => {
    */
   async function run(name, options, ctx, fn) {
     // Si la sesión no está precalentada, avisar de que la primera vez tarda (después va más rápido).
-    if (!cache.has(keyOf(name, options))) ctx.state?.("Preparando la IA (la primera vez tarda un poco)…");
+    if (!cache.has(keyOf(name, options))) ctx.state?.(t("Preparando la IA (la primera vez tarda un poco)…"));
     const session = await base(name, options, { monitor: ctx.monitor });
     if (!STATEFUL.has(name)) return fn(session);
     const copy = session.clone ? await session.clone({ signal: ctx.signal }) : session;

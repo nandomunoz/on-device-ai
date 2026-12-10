@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Configuración · On-Device AI</title>
-  <meta name="description" content="Comprueba si tu navegador tiene IA integrada y elige dónde funciona.">
+  <title data-i18n>Configuración · On-Device AI</title>
+  <meta name="description" data-i18n-attr="content" content="Comprueba si tu navegador tiene IA integrada y elige dónde funciona.">
   <meta name="apple-mobile-web-app-title" content="On-Device AI">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#0f2f6b" media="(prefers-color-scheme: light)">
@@ -12,35 +12,26 @@
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
   <script src="assets/js/theme.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/i18n/en.js"></script>
+  <script src="assets/js/i18n/ar.js"></script>
+  <script src="assets/js/components.js"></script>
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="logo" href="./">On-Device <span class="logo-mark">AI</span></a>
-      <nav class="topnav" aria-label="Principal">
-        <div class="nav-menu">
-          <a class="nav-link" href="./#tools" data-tools>Herramientas <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a>
-        </div>
-        <a class="nav-link" href="ayuda.html">Ayuda</a>
-      </nav>
-      <a class="btn btn-primary btn-sm" href="settings.html">Configuración</a>
-      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Activar el modo oscuro"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0.01 0z M12 2v2 M12 20v2 M4.93 4.93l1.41 1.41 M17.66 17.66l1.41 1.41 M2 12h2 M20 12h2 M4.93 19.07l1.41-1.41 M17.66 6.34l1.41-1.41"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
-      <button type="button" class="theme-toggle contrast-toggle" id="contrast-toggle" aria-pressed="false" aria-label="Activar el contraste alto" title="Activar el contraste alto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
-    </div>
-  </header>
+  <site-header></site-header>
   <main>
     <section class="hero hero-small">
-      <h1>Configuración</h1>
-      <p>Te guiamos en 3 pasos. Tardarás menos de un minuto.</p>
+      <h1 data-i18n>Configuración</h1>
+      <p data-i18n>Te guiamos en 3 pasos. Tardarás menos de un minuto.</p>
     </section>
     <div class="container narrow">
       <div class="wizard" id="wizard">
-        <nav aria-label="Pasos de la configuración">
+        <nav aria-label="Pasos de la configuración" data-i18n-attr="aria-label">
           <ol class="stepper" id="stepper">
-            <li><button type="button" data-go="0"><span class="sr-only">Paso </span><span class="stepper-num">1</span><span class="sr-only">: </span><span class="stepper-text">Comprueba tu IA</span><span class="sr-only stepper-done"> (hecho)</span></button></li>
-            <li><button type="button" data-go="1"><span class="sr-only">Paso </span><span class="stepper-num">2</span><span class="sr-only">: </span><span class="stepper-text">Dónde funciona</span><span class="sr-only stepper-done"> (hecho)</span></button></li>
-            <li><button type="button" data-go="2"><span class="sr-only">Paso </span><span class="stepper-num">3</span><span class="sr-only">: </span><span class="stepper-text">Preferencias</span><span class="sr-only stepper-done"> (hecho)</span></button></li>
+            <li><button type="button" data-go="0"><span class="sr-only" data-i18n>Paso </span><span class="stepper-num">1</span><span class="sr-only">: </span><span class="stepper-text" data-i18n>Comprueba tu IA</span><span class="sr-only stepper-done" data-i18n> (hecho)</span></button></li>
+            <li><button type="button" data-go="1"><span class="sr-only" data-i18n>Paso </span><span class="stepper-num">2</span><span class="sr-only">: </span><span class="stepper-text" data-i18n>Dónde funciona</span><span class="sr-only stepper-done" data-i18n> (hecho)</span></button></li>
+            <li><button type="button" data-go="2"><span class="sr-only" data-i18n>Paso </span><span class="stepper-num">3</span><span class="sr-only">: </span><span class="stepper-text" data-i18n>Preferencias</span><span class="sr-only stepper-done" data-i18n> (hecho)</span></button></li>
           </ol>
         </nav>
         <p class="wizard-count sr-only" id="wizard-count" aria-live="polite"></p>
@@ -50,51 +41,51 @@
         <div class="status-head">
           <span id="status-icon" class="status-icon checking" aria-hidden="true"></span>
           <div aria-live="polite" aria-atomic="true">
-            <h2 id="status-title">Comprobando tu IA…</h2>
-            <p id="status-text" class="muted">Un momento, estamos revisando qué herramientas puedes usar.</p>
+            <h2 id="status-title" data-i18n>Comprobando tu IA…</h2>
+            <p id="status-text" class="muted" data-i18n>Un momento, estamos revisando qué herramientas puedes usar.</p>
           </div>
         </div>
         <div id="status-action" class="status-action"></div>
-        <ul id="tool-rows" class="tool-rows" aria-label="Estado de cada herramienta"><li class="skeleton-row" aria-hidden="true"><span class="skeleton-line icon"></span><span class="skeleton-line"></span><span class="skeleton-line pill"></span></li><li class="skeleton-row" aria-hidden="true"><span class="skeleton-line icon"></span><span class="skeleton-line"></span><span class="skeleton-line pill"></span></li><li class="skeleton-row" aria-hidden="true"><span class="skeleton-line icon"></span><span class="skeleton-line"></span><span class="skeleton-line pill"></span></li><li class="skeleton-row" aria-hidden="true"><span class="skeleton-line icon"></span><span class="skeleton-line"></span><span class="skeleton-line pill"></span></li><li class="skeleton-row" aria-hidden="true"><span class="skeleton-line icon"></span><span class="skeleton-line"></span><span class="skeleton-line pill"></span></li><li class="skeleton-row" aria-hidden="true"><span class="skeleton-line icon"></span><span class="skeleton-line"></span><span class="skeleton-line pill"></span></li></ul>
+        <ul id="tool-rows" class="tool-rows" aria-label="Estado de cada herramienta" data-i18n-attr="aria-label"><li class="skeleton-row" aria-hidden="true"><span class="skeleton-line icon"></span><span class="skeleton-line"></span><span class="skeleton-line pill"></span></li><li class="skeleton-row" aria-hidden="true"><span class="skeleton-line icon"></span><span class="skeleton-line"></span><span class="skeleton-line pill"></span></li><li class="skeleton-row" aria-hidden="true"><span class="skeleton-line icon"></span><span class="skeleton-line"></span><span class="skeleton-line pill"></span></li><li class="skeleton-row" aria-hidden="true"><span class="skeleton-line icon"></span><span class="skeleton-line"></span><span class="skeleton-line pill"></span></li><li class="skeleton-row" aria-hidden="true"><span class="skeleton-line icon"></span><span class="skeleton-line"></span><span class="skeleton-line pill"></span></li><li class="skeleton-row" aria-hidden="true"><span class="skeleton-line icon"></span><span class="skeleton-line"></span><span class="skeleton-line pill"></span></li></ul>
       </section>
         </section>
 
         <section class="step" data-title="Elige dónde funciona" hidden>
       <section class="card panel" aria-labelledby="h-provider">
-        <h2 id="h-provider">¿Dónde funciona tu IA?</h2>
+        <h2 id="h-provider" data-i18n>¿Dónde funciona tu IA?</h2>
         <div class="choices" role="radiogroup" aria-labelledby="h-provider">
           <label class="choice">
             <input type="radio" name="provider" value="browser">
             <span class="choice-body">
-              <span class="choice-title">En este navegador <span class="tag">Recomendado</span></span>
-              <span class="choice-text">No hay que instalar nada. <span id="browser-detected"></span></span>
+              <span class="choice-title"><span data-i18n>En este navegador</span> <span class="tag" data-i18n>Recomendado</span></span>
+              <span class="choice-text"><span data-i18n>No hay que instalar nada.</span> <span id="browser-detected"></span></span>
             </span>
           </label>
           <label class="choice">
             <input type="radio" name="provider" value="server">
             <span class="choice-body">
-              <span class="choice-title">En un programa de tu equipo</span>
-              <span class="choice-text">Funciona en cualquier navegador. Necesitas Ollama, LM Studio o llama.cpp.</span>
+              <span class="choice-title" data-i18n>En un programa de tu equipo</span>
+              <span class="choice-text" data-i18n>Funciona en cualquier navegador. Necesitas Ollama, LM Studio o llama.cpp.</span>
             </span>
           </label>
         </div>
 
         <div id="server-fields" class="server-fields" hidden>
-          <p class="field-label" id="lbl-program">¿Qué programa usas?</p>
+          <p class="field-label" id="lbl-program" data-i18n>¿Qué programa usas?</p>
           <div class="segmented" role="radiogroup" aria-labelledby="lbl-program" id="presets">
             <button type="button" role="radio" data-url="http://localhost:11434/v1">Ollama</button>
             <button type="button" role="radio" data-url="http://localhost:1234/v1">LM Studio</button>
             <button type="button" role="radio" data-url="http://localhost:8080/v1">llama.cpp</button>
-            <button type="button" role="radio" data-url="">Otro</button>
+            <button type="button" role="radio" data-url="" data-i18n>Otro</button>
           </div>
-          <label class="field" id="url-field" hidden>Dirección del servidor
+          <label class="field" id="url-field" hidden><span data-i18n>Dirección del servidor</span>
             <input id="base-url" type="url" placeholder="http://localhost:11434/v1" spellcheck="false">
           </label>
           <p id="server-msg" class="server-msg" aria-live="polite"></p>
-          <label class="field">Modelo
-            <select id="model"><option value="">El primero disponible</option></select>
+          <label class="field"><span data-i18n>Modelo</span>
+            <select id="model"><option value="" data-i18n>El primero disponible</option></select>
           </label>
-          <ul id="local-models" class="model-list" aria-label="Modelos instalados"></ul>
+          <ul id="local-models" class="model-list" aria-label="Modelos instalados" data-i18n-attr="aria-label"></ul>
         </div>
       </section>
         </section>
@@ -102,49 +93,51 @@
         <section class="step" data-title="Tus preferencias" hidden>
       <section class="prefs" aria-labelledby="h-prefs">
         <header class="prefs-intro">
-          <h2 id="h-prefs">Tus valores por defecto</h2>
-          <p>Así empezará cada herramienta. Dentro de ella podrás cambiarlo para una vez.</p>
+          <h2 id="h-prefs" data-i18n>Tus valores por defecto</h2>
+          <p data-i18n>Así empezará cada herramienta. Dentro de ella podrás cambiarlo para una vez.</p>
         </header>
 
         <div class="card pref-card">
-          <h3 class="pref-head"><span class="pref-general-icon" aria-hidden="true"></span>Para todas las herramientas</h3>
+          <h3 class="pref-head"><span class="pref-general-icon" aria-hidden="true"></span><span data-i18n>Para todas las herramientas</span></h3>
           <div class="pref-item">
-            <p class="pref-label" id="lbl-theme">Apariencia</p>
+            <p class="pref-label" id="lbl-theme" data-i18n>Apariencia</p>
             <div class="segmented segmented-full" role="radiogroup" aria-labelledby="lbl-theme" data-pref="theme">
-              <button type="button" role="radio" data-value="auto">Automática</button>
-              <button type="button" role="radio" data-value="light">Clara</button>
-              <button type="button" role="radio" data-value="dark">Oscura</button>
-              <button type="button" role="radio" data-value="high-contrast">Contraste alto</button>
+              <button type="button" role="radio" data-value="auto" data-i18n>Automática</button>
+              <button type="button" role="radio" data-value="light" data-i18n>Clara</button>
+              <button type="button" role="radio" data-value="dark" data-i18n>Oscura</button>
+              <button type="button" role="radio" data-value="high-contrast" data-i18n>Contraste alto</button>
             </div>
-            <p class="pref-hint muted small">Automática sigue el modo de tu equipo. Contraste alto usa negro sobre blanco y bordes marcados, para leer mejor.</p>
+            <p class="pref-hint muted small" data-i18n>Automática sigue el modo de tu equipo. Contraste alto usa negro sobre blanco y bordes marcados, para leer mejor.</p>
           </div>
           <div class="pref-item">
-            <p class="pref-label" id="lbl-lang">Idioma de las respuestas</p>
+            <p class="pref-label" id="lbl-lang" data-i18n>Idioma de las respuestas</p>
             <div class="segmented segmented-full" role="radiogroup" aria-labelledby="lbl-lang" data-pref="outputLanguage">
               <button type="button" role="radio" data-value="es">Español</button>
               <button type="button" role="radio" data-value="en" lang="en">English</button>
+              <button type="button" role="radio" data-value="ar" lang="ar">العربية</button>
               <button type="button" role="radio" data-value="ja" lang="ja">日本語</button>
             </div>
+            <p class="pref-hint muted small" data-i18n>Con la IA del navegador, el árabe puede no estar disponible todavía. Con un programa de tu equipo funciona siempre.</p>
           </div>
         </div>
 
         <div class="card pref-card" data-tool="summarizer">
           <h3 class="pref-head" data-tool-head="summarizer"></h3>
           <div class="pref-item">
-            <label class="pref-label" for="pref-summary-type">Tipo de resumen</label>
+            <label class="pref-label" for="pref-summary-type" data-i18n>Tipo de resumen</label>
             <select id="pref-summary-type" data-pref="summaryType">
-              <option value="key-points">Ideas principales</option>
-              <option value="tldr">En una frase</option>
-              <option value="teaser">Introducción breve</option>
-              <option value="headline">Titular</option>
+              <option value="key-points" data-i18n>Ideas principales</option>
+              <option value="tldr" data-i18n>En una frase</option>
+              <option value="teaser" data-i18n>Introducción breve</option>
+              <option value="headline" data-i18n>Titular</option>
             </select>
           </div>
           <div class="pref-item">
-            <p class="pref-label" id="lbl-sum-len">Longitud</p>
+            <p class="pref-label" id="lbl-sum-len" data-i18n>Longitud</p>
             <div class="segmented segmented-full" role="radiogroup" aria-labelledby="lbl-sum-len" data-pref="summaryLength">
-              <button type="button" role="radio" data-value="short">Corta</button>
-              <button type="button" role="radio" data-value="medium">Media</button>
-              <button type="button" role="radio" data-value="long">Larga</button>
+              <button type="button" role="radio" data-value="short" data-i18n>Corta</button>
+              <button type="button" role="radio" data-value="medium" data-i18n>Media</button>
+              <button type="button" role="radio" data-value="long" data-i18n>Larga</button>
             </div>
           </div>
         </div>
@@ -152,19 +145,19 @@
         <div class="card pref-card" data-tool="writer">
           <h3 class="pref-head" data-tool-head="writer"></h3>
           <div class="pref-item">
-            <p class="pref-label" id="lbl-w-tone">Tono</p>
+            <p class="pref-label" id="lbl-w-tone" data-i18n>Tono</p>
             <div class="segmented segmented-full" role="radiogroup" aria-labelledby="lbl-w-tone" data-pref="writerTone">
-              <button type="button" role="radio" data-value="neutral">Neutral</button>
-              <button type="button" role="radio" data-value="formal">Formal</button>
-              <button type="button" role="radio" data-value="casual">Cercano</button>
+              <button type="button" role="radio" data-value="neutral" data-i18n>Neutral</button>
+              <button type="button" role="radio" data-value="formal" data-i18n>Formal</button>
+              <button type="button" role="radio" data-value="casual" data-i18n>Cercano</button>
             </div>
           </div>
           <div class="pref-item">
-            <p class="pref-label" id="lbl-w-len">Longitud</p>
+            <p class="pref-label" id="lbl-w-len" data-i18n>Longitud</p>
             <div class="segmented segmented-full" role="radiogroup" aria-labelledby="lbl-w-len" data-pref="writerLength">
-              <button type="button" role="radio" data-value="short">Corta</button>
-              <button type="button" role="radio" data-value="medium">Media</button>
-              <button type="button" role="radio" data-value="long">Larga</button>
+              <button type="button" role="radio" data-value="short" data-i18n>Corta</button>
+              <button type="button" role="radio" data-value="medium" data-i18n>Media</button>
+              <button type="button" role="radio" data-value="long" data-i18n>Larga</button>
             </div>
           </div>
         </div>
@@ -172,11 +165,11 @@
         <div class="card pref-card" data-tool="rewriter">
           <h3 class="pref-head" data-tool-head="rewriter"></h3>
           <div class="pref-item">
-            <p class="pref-label" id="lbl-r-tone">Cómo quieres que suene</p>
+            <p class="pref-label" id="lbl-r-tone" data-i18n>Cómo quieres que suene</p>
             <div class="segmented segmented-full" role="radiogroup" aria-labelledby="lbl-r-tone" data-pref="rewriterTone">
-              <button type="button" role="radio" data-value="more-formal">Más formal</button>
-              <button type="button" role="radio" data-value="as-is">Igual</button>
-              <button type="button" role="radio" data-value="more-casual">Más cercano</button>
+              <button type="button" role="radio" data-value="more-formal" data-i18n>Más formal</button>
+              <button type="button" role="radio" data-value="as-is" data-i18n>Igual</button>
+              <button type="button" role="radio" data-value="more-casual" data-i18n>Más cercano</button>
             </div>
           </div>
         </div>
@@ -185,29 +178,29 @@
           <h3 class="pref-head" data-tool-head="translator"></h3>
 
           <div class="pref-item">
-            <p class="pref-label">Idiomas por defecto</p>
+            <p class="pref-label" data-i18n>Idiomas por defecto</p>
             <div class="lang-defaults">
-              <label class="pref-sublabel">Del<select data-pref="translateFrom" data-lang-select></select></label>
-              <label class="pref-sublabel">Al<select data-pref="translateTo" data-lang-select></select></label>
+              <label class="pref-sublabel"><span data-i18n>Del</span><select data-pref="translateFrom" data-lang-select></select></label>
+              <label class="pref-sublabel"><span data-i18n>Al</span><select data-pref="translateTo" data-lang-select></select></label>
             </div>
           </div>
 
           <div class="pref-item lang-packs" role="group" aria-labelledby="lbl-packs">
-            <p class="pref-label" id="lbl-packs">Idiomas descargados</p>
-            <p class="pref-help" id="lang-note">Cada idioma se descarga una vez, ocupa poco y después funciona sin internet.</p>
-            <ul id="lang-installed" class="lang-chips" aria-label="Idiomas descargados" aria-live="polite"></ul>
+            <p class="pref-label" id="lbl-packs" data-i18n>Idiomas descargados</p>
+            <p class="pref-help" id="lang-note" data-i18n>Cada idioma se descarga una vez, ocupa poco y después funciona sin internet.</p>
+            <ul id="lang-installed" class="lang-chips" aria-label="Idiomas descargados" data-i18n-attr="aria-label" aria-live="polite"></ul>
           </div>
 
           <div class="pref-item">
             <details class="lang-more" id="lang-more">
-              <summary>+ Elegir idiomas para descargar</summary>
+              <summary data-i18n>+ Elegir idiomas para descargar</summary>
               <div class="lang-picker">
-                <label class="lang-search-label" for="lang-search">Buscar idioma</label>
-                <input type="search" id="lang-search" placeholder="Busca, por ejemplo: italiano" autocomplete="off">
-                <ul id="lang-list" class="lang-list" aria-label="Idiomas disponibles"></ul>
-                <p id="lang-empty" class="pref-help" hidden>No encontramos ese idioma.</p>
+                <label class="lang-search-label" for="lang-search" data-i18n>Buscar idioma</label>
+                <input type="search" id="lang-search" placeholder="Busca, por ejemplo: italiano" autocomplete="off" data-i18n-attr="placeholder">
+                <ul id="lang-list" class="lang-list" aria-label="Idiomas disponibles" data-i18n-attr="aria-label"></ul>
+                <p id="lang-empty" class="pref-help" hidden data-i18n>No encontramos ese idioma.</p>
                 <div class="lang-actions">
-                  <button type="button" id="lang-download" class="btn btn-primary btn-sm" disabled>Elige uno o más idiomas</button>
+                  <button type="button" id="lang-download" class="btn btn-primary btn-sm" disabled data-i18n>Elige uno o más idiomas</button>
                   <progress id="lang-progress" max="1" value="0" hidden></progress>
                 </div>
               </div>
@@ -220,95 +213,64 @@
         <section class="step step-done" data-title="¡Listo!" hidden>
           <div class="card done-card">
             <span class="done-icon-slot" id="done-icon"></span>
-            <h2 id="done-title">¡Todo configurado!</h2>
-            <p class="muted" id="done-text">Ya puedes usar tus herramientas. Puedes volver aquí cuando quieras.</p>
-            <a class="btn btn-primary btn-lg" id="done-action" href="./">Ir a las herramientas</a>
+            <h2 id="done-title" data-i18n>¡Todo configurado!</h2>
+            <p class="muted" id="done-text" data-i18n>Ya puedes usar tus herramientas. Puedes volver aquí cuando quieras.</p>
+            <a class="btn btn-primary btn-lg" id="done-action" href="./" data-i18n>Ir a las herramientas</a>
           </div>
       <details class="card advanced">
-        <summary>Opciones avanzadas</summary>
+        <summary data-i18n>Opciones avanzadas</summary>
 
 
-        <h3>Creatividad de las respuestas</h3>
-        <p class="muted small">Solo se aplica cuando la IA funciona en un programa de tu equipo. La IA del navegador usa sus propios ajustes.</p>
-        <label class="check-row"><input type="checkbox" id="pref-custom"> Ajustar a mano</label>
-        <label class="field">Creatividad <output id="temp-val"></output>
+        <h3 data-i18n>Creatividad de las respuestas</h3>
+        <p class="muted small" data-i18n>Solo se aplica cuando la IA funciona en un programa de tu equipo. La IA del navegador usa sus propios ajustes.</p>
+        <label class="check-row"><input type="checkbox" id="pref-custom"> <span data-i18n>Ajustar a mano</span></label>
+        <label class="field"><span data-i18n>Creatividad</span> <output id="temp-val"></output>
           <input type="range" id="pref-temp" min="0" max="2" step="0.1">
-          <span class="range-hint"><span>Precisa</span><span>Creativa</span></span>
+          <span class="range-hint"><span data-i18n>Precisa</span><span data-i18n>Creativa</span></span>
         </label>
-        <label class="field">Variedad de palabras (topK) <output id="topk-val"></output>
+        <label class="field"><span data-i18n>Variedad de palabras (topK)</span> <output id="topk-val"></output>
           <input type="range" id="pref-topk" min="1" max="128" step="1">
         </label>
-        <label class="field">Espera máxima al comprobar (segundos)
+        <label class="field"><span data-i18n>Espera máxima al comprobar (segundos)</span>
           <input type="number" id="pref-timeout" min="1" max="60" step="1">
         </label>
 
-        <h3>Historial de respuestas</h3>
-        <label class="check-row"><input type="checkbox" id="pref-history"> Guardar mis respuestas en este dispositivo</label>
-        <p class="muted small" id="history-note">Se ven al final de cada herramienta. Nunca salen de tu equipo.</p>
+        <h3 data-i18n>Historial de respuestas</h3>
+        <label class="check-row"><input type="checkbox" id="pref-history"> <span data-i18n>Guardar mis respuestas en este dispositivo</span></label>
+        <p class="muted small" id="history-note" data-i18n>Se ven al final de cada herramienta. Nunca salen de tu equipo.</p>
         <div class="btn-row">
-          <button type="button" id="clear-history" class="btn btn-secondary btn-sm">Borrar historial</button>
+          <button type="button" id="clear-history" class="btn btn-secondary btn-sm" data-i18n>Borrar historial</button>
         </div>
         <p id="history-msg" class="muted small" aria-live="polite"></p>
 
-        <h3>Almacenamiento</h3>
+        <h3 data-i18n>Almacenamiento</h3>
         <dl id="storage" class="kv"></dl>
         <div class="btn-row">
-          <button type="button" id="clear-cache" class="btn btn-secondary btn-sm">Borrar caché de la app</button>
-          <button type="button" id="persist" class="btn btn-secondary btn-sm">Evitar que el navegador borre los datos</button>
+          <button type="button" id="clear-cache" class="btn btn-secondary btn-sm" data-i18n>Borrar caché de la app</button>
+          <button type="button" id="persist" class="btn btn-secondary btn-sm" data-i18n>Evitar que el navegador borre los datos</button>
         </div>
         <p id="storage-msg" class="muted small" aria-live="polite"></p>
 
-        <h3>Tu equipo</h3>
+        <h3 data-i18n>Tu equipo</h3>
         <p class="muted small" id="env-note"></p>
-        <ul id="env-info" class="req-list" aria-label="Tu equipo y lo que necesita la IA"></ul>
+        <ul id="env-info" class="req-list" aria-label="Tu equipo y lo que necesita la IA" data-i18n-attr="aria-label"></ul>
 
         <div class="btn-row reset-row">
-          <button type="button" id="reset" class="btn btn-secondary btn-sm">Restablecer todas las preferencias</button>
+          <button type="button" id="reset" class="btn btn-secondary btn-sm" data-i18n>Restablecer todas las preferencias</button>
         </div>
       </details>
         </section>
 
         <div class="wizard-nav">
-          <button type="button" class="btn btn-secondary wizard-back" id="wizard-back">← Atrás</button>
-          <button type="button" class="btn btn-primary wizard-next" id="wizard-next">Siguiente →</button>
+          <button type="button" class="btn btn-secondary wizard-back" id="wizard-back" data-i18n>← Atrás</button>
+          <button type="button" class="btn btn-primary wizard-next" id="wizard-next" data-i18n>Siguiente →</button>
         </div>
       </div>
     </div>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
   </main>
-  <nav class="tabbar" aria-label="Navegación principal">
-    <a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8 M5 10v10h14V10 M10 20v-6h4v6"/></svg><span>Inicio</span></a>
-    <a href="./#tools" data-tools><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z"/></svg><span>Herramientas</span></a>
-    <a href="ayuda.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0.01 0z M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8 M12 17h.01"/></svg><span>Ayuda</span></a>
-    <a href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9a3 3 0 1 0 0.01 0z M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Ajustes</span></a>
-  </nav>
-  <footer class="footer">
-    <div class="footer-inner">
-      <div class="footer-brand">
-        <a class="logo" href="./">On-Device <span class="logo-mark">AI</span></a>
-        <p>Herramientas de IA que funcionan dentro de tu navegador. Tus textos no salen de tu equipo.</p>
-      </div>
-      <nav class="footer-col" aria-label="Herramientas">
-        <h2>Herramientas</h2>
-        <ul>
-          <li><a href="example.html?api=prompt">Preguntar a la IA</a></li>
-          <li><a href="example.html?api=summarizer">Resumir texto</a></li>
-          <li><a href="example.html?api=writer">Escribir texto</a></li>
-          <li><a href="example.html?api=translator">Traducir texto</a></li>
-        </ul>
-      </nav>
-      <nav class="footer-col" aria-label="Ayuda">
-        <h2>Ayuda</h2>
-        <ul>
-          <li><a href="ayuda.html">Preguntas frecuentes</a></li>
-          <li><a href="settings.html">Configuración</a></li>
-          <li><a href="./#quienes-somos">Quiénes somos</a></li>
-          <li><a href="./#tools">Todas las herramientas</a></li>
-        </ul>
-      </nav>
-    </div>
-    <p class="footer-bottom">© <span data-year>2026</span> On-Device AI · Hecho con estándares web, sin rastreadores.</p>
-  </footer>
+  <site-tabbar></site-tabbar>
+  <site-footer></site-footer>
   <script src="assets/js/apis.js"></script>
   <script src="assets/js/config.js"></script>
   <script src="assets/js/dialog.js"></script>
@@ -326,6 +288,7 @@
       const steps = [...document.querySelectorAll("#wizard .step")];
       const back = document.getElementById("wizard-back");
       const next = document.getElementById("wizard-next");
+      const titles = [t("Comprueba tu IA"), t("Elige dónde funciona"), t("Tus preferencias"), t("¡Listo!")];
       let i = Math.max(0, Math.min(steps.length - 1, Number(location.hash.replace("#paso-", "")) - 1 || 0));
       const show = (focus) => {
         steps.forEach((s, n) => (s.hidden = n !== i));
@@ -339,10 +302,10 @@
           else b.removeAttribute("aria-current");
         }
         const total = steps.length - 1; // la pantalla final no cuenta como paso
-        document.getElementById("wizard-count").textContent = i < total ? `Paso ${i + 1} de ${total} · ${steps[i].dataset.title}` : steps[i].dataset.title;
+        document.getElementById("wizard-count").textContent = i < total ? t("Paso {n} de {total} · {title}", { n: i + 1, total, title: titles[i] }) : titles[i];
         back.hidden = i === 0;
         next.hidden = i === steps.length - 1;
-        next.textContent = i === steps.length - 2 ? "Terminar ✓" : "Siguiente →";
+        next.textContent = i === steps.length - 2 ? t("Terminar ✓") : t("Siguiente →");
         if (i === total) finalScreen();
         history.replaceState(null, "", `#paso-${i + 1}`);
         if (focus) {
@@ -356,20 +319,20 @@
         const ok = level === "ok";
         const partial = level === "warn";
         document.getElementById("done-icon").replaceChildren(Icons.el(ok ? "check-circle" : partial ? "thumbs-up" : "note", `done-icon ${ok ? "ok" : partial ? "warn" : "bad"}`));
-        document.getElementById("done-title").textContent = ok ? "¡Todo configurado!" : partial ? "Casi listo" : "Preferencias guardadas";
+        document.getElementById("done-title").textContent = ok ? t("¡Todo configurado!") : partial ? t("Casi listo") : t("Preferencias guardadas");
         document.getElementById("done-text").textContent = ok
-          ? "Ya puedes usar tus herramientas. Puedes volver aquí cuando quieras."
+          ? t("Ya puedes usar tus herramientas. Puedes volver aquí cuando quieras.")
           : partial
-            ? "Puedes usar las herramientas que están listas. Las demás se activan siguiendo el paso 1."
-            : "Tu IA todavía no funciona. Vuelve al paso 1 para ver qué falta; solo lleva un momento.";
+            ? t("Puedes usar las herramientas que están listas. Las demás se activan siguiendo el paso 1.")
+            : t("Tu IA todavía no funciona. Vuelve al paso 1 para ver qué falta; solo lleva un momento.");
         if (i === steps.length - 1) document.getElementById("wizard-count").textContent = document.getElementById("done-title").textContent;
         const action = document.getElementById("done-action");
         if (ok || partial) {
-          action.textContent = "Ir a las herramientas";
+          action.textContent = t("Ir a las herramientas");
           action.href = "./";
           action.onclick = null;
         } else {
-          action.textContent = "Volver al paso 1";
+          action.textContent = t("Volver al paso 1");
           action.href = "#paso-1";
           action.onclick = (e) => { e.preventDefault(); go(0); };
         }

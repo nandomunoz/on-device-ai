@@ -1,8 +1,8 @@
 {
   "name": "On-Device AI",
   "short_name": "On-Device AI",
-  "description": "Resume, traduce, escribe y mejora textos con la IA que funciona dentro de tu navegador.",
-  "lang": "es",
+  "description": "Summarize, translate, write and improve texts with AI that works inside your browser.",
+  "lang": "en",
   "start_url": "./index.html",
   "scope": "./",
   "id": "./",
@@ -12,9 +12,9 @@
   "categories": ["productivity", "utilities"],
   "dir": "ltr",
   "shortcuts": [
-    { "name": "Resumir texto", "url": "example.html?api=summarizer", "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Traducir texto", "url": "example.html?api=translator", "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Escribir texto", "url": "example.html?api=writer", "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Summarize text", "url": "example.html?api=summarizer", "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Translate text", "url": "example.html?api=translator", "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Write text", "url": "example.html?api=writer", "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }] }
   ],
   "icons": [
     { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

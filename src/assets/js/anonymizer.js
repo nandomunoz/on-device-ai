@@ -9,21 +9,24 @@
 //      El modelo solo devuelve una lista; el texto lo cambia este código, así nunca se inventa nada.
 // Cada dato recibe una etiqueta estable ({{NOMBRE 1}}…) y se puede deshacer con restore().
 const Anonymizer = (() => {
+  // Textos visibles traducidos con t() (i18n.js). Fuera del navegador (pruebas con Node) se quedan en español.
+  const tr = typeof t === "function" ? t : (s) => s;
   // Las etiquetas son una sola palabra en mayúsculas: así la vista y restore() las reconocen.
+  // Traducidas, siguen siendo una sola palabra (en árabe, sin mayúsculas: la vista acepta \p{Lu} y \p{Lo}).
   const LABEL = {
-    person: "NOMBRE", org: "ORGANIZACIÓN", place: "LUGAR", email: "EMAIL", phone: "TELÉFONO", id: "DNI", iban: "IBAN",
-    card: "TARJETA", ip: "IP", secret: "CLAVE", url: "URL", path: "RUTA",
-    nuss: "NUSS", passport: "PASAPORTE", cif: "CIF", birth: "NACIMIENTO", plate: "MATRÍCULA", vin: "BASTIDOR",
-    account: "CUENTA", crypto: "CRIPTO", cadastre: "CATASTRO", gps: "UBICACIÓN", postal: "CP", user: "USUARIO",
-    device: "EQUIPO", special: "DELICADO",
+    person: tr("NOMBRE"), org: tr("ORGANIZACIÓN"), place: tr("LUGAR"), email: tr("EMAIL"), phone: tr("TELÉFONO"), id: tr("DNI"), iban: tr("IBAN"),
+    card: tr("TARJETA"), ip: tr("IP"), secret: tr("CLAVE"), url: tr("URL"), path: tr("RUTA"),
+    nuss: tr("NUSS"), passport: tr("PASAPORTE"), cif: tr("CIF"), birth: tr("NACIMIENTO"), plate: tr("MATRÍCULA"), vin: tr("BASTIDOR"),
+    account: tr("CUENTA"), crypto: tr("CRIPTO"), cadastre: tr("CATASTRO"), gps: tr("UBICACIÓN"), postal: tr("CP"), user: tr("USUARIO"),
+    device: tr("EQUIPO"), special: tr("DELICADO"),
   };
   const TYPE_NAME = {
-    person: "Nombre", org: "Organización", place: "Lugar", email: "Correo", phone: "Teléfono", id: "DNI/NIE", iban: "Cuenta bancaria",
-    card: "Tarjeta", ip: "Dirección IP", secret: "Clave o contraseña", url: "Enlace", path: "Ruta de archivo",
-    nuss: "Nº de la Seguridad Social", passport: "Pasaporte", cif: "NIF de empresa", birth: "Fecha de nacimiento",
-    plate: "Matrícula", vin: "Nº de bastidor", account: "Cuenta bancaria", crypto: "Monedero de criptomonedas",
-    cadastre: "Referencia catastral", gps: "Ubicación", postal: "Código postal", user: "Usuario de redes",
-    device: "Equipo o red", special: "Dato delicado",
+    person: tr("Nombre"), org: tr("Organización"), place: tr("Lugar"), email: tr("Correo"), phone: tr("Teléfono"), id: tr("DNI/NIE"), iban: tr("Cuenta bancaria"),
+    card: tr("Tarjeta"), ip: tr("Dirección IP"), secret: tr("Clave o contraseña"), url: tr("Enlace"), path: tr("Ruta de archivo"),
+    nuss: tr("Nº de la Seguridad Social"), passport: tr("Pasaporte"), cif: tr("NIF de empresa"), birth: tr("Fecha de nacimiento"),
+    plate: tr("Matrícula"), vin: tr("Nº de bastidor"), account: tr("Cuenta bancaria"), crypto: tr("Monedero de criptomonedas"),
+    cadastre: tr("Referencia catastral"), gps: tr("Ubicación"), postal: tr("Código postal"), user: tr("Usuario de redes"),
+    device: tr("Equipo o red"), special: tr("Dato delicado"),
   };
 
   const digits = (s) => s.replace(/\D/g, "");

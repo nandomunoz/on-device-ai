@@ -1,17 +1,17 @@
 // Portada: rejilla de herramientas. Cada tarjeta muestra si se puede usar; si no,
 // se ve apagada y al pulsarla explica cómo activarla (Help.open).
 const LABELS = {
-  available: "Lista",
-  downloadable: "Falta descargar",
-  downloading: "Descargando…",
-  unavailable: "No disponible",
-  missing: "No incluida",
-  error: "Error",
-  timeout: "Sin respuesta",
-  offline: "Sin conexión",
-  "no-model": "Sin modelo",
-  pending: "Comprobando…",
-  basic: "Modo básico",
+  available: t("Lista"),
+  downloadable: t("Falta descargar"),
+  downloading: t("Descargando…"),
+  unavailable: t("No disponible"),
+  missing: t("No incluida"),
+  error: t("Error"),
+  timeout: t("Sin respuesta"),
+  offline: t("Sin conexión"),
+  "no-model": t("Sin modelo"),
+  pending: t("Comprobando…"),
+  basic: t("Modo básico"),
 };
 
 // Se puede abrir la herramienta: lista, o lista tras descargar el modelo dentro de ella.
@@ -71,8 +71,8 @@ function disableCard(a, api, result) {
   fix.className = "fix-link";
   const arrow = document.createElement("span");
   arrow.setAttribute("aria-hidden", "true");
-  arrow.textContent = " →";
-  fix.append("Cómo activarla", arrow);
+  arrow.textContent = I18N.dir === "rtl" ? " ←" : " →";
+  fix.append(t("Cómo activarla"), arrow);
   a.querySelector(".card-status").append(fix);
   a.addEventListener("click", (e) => {
     e.preventDefault();
@@ -91,7 +91,7 @@ function showBanner(level, text, problem) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "btn btn-secondary btn-sm";
-    b.textContent = "Cómo arreglarlo";
+    b.textContent = t("Cómo arreglarlo");
     b.addEventListener("click", () => Help.open(problem));
     box.append(b);
   }
@@ -126,7 +126,7 @@ async function main() {
   const states = results.map((r) => r.state);
   const ready = states.filter((s) => s === "available").length;
   if (ready === states.length) {
-    showBanner("ok", `Todo listo: puedes usar las ${states.length} herramientas.`, null);
+    showBanner("ok", t("Todo listo: puedes usar las {n} herramientas.", { n: states.length }), null);
     return;
   }
 
@@ -141,11 +141,12 @@ async function main() {
 
   if (ready > 0 || fixable > 0) {
     const parts = [];
-    if (ready) parts.push(`${ready} lista${ready === 1 ? "" : "s"}`);
-    if (fixable) parts.push(`${fixable} solo necesita${fixable === 1 ? "" : "n"} descargar su modelo`);
-    showBanner("partial", `De ${states.length} herramientas: ${parts.join(" y ")}. Toca las apagadas para ver cómo activarlas.`, null);
+    if (ready) parts.push(ready === 1 ? t("1 lista") : t("{n} listas", { n: ready }));
+    if (fixable) parts.push(fixable === 1 ? t("1 solo necesita descargar su modelo") : t("{n} solo necesitan descargar su modelo", { n: fixable }));
+    const joined = parts.length === 2 ? t("{a} y {b}", { a: parts[0], b: parts[1] }) : parts[0];
+    showBanner("partial", t("De {total} herramientas: {parts}. Toca las apagadas para ver cómo activarlas.", { total: states.length, parts: joined }), null);
   } else {
-    showBanner("fail", "Tu navegador todavía no incluye IA integrada.", blockedProblem);
+    showBanner("fail", t("Tu navegador todavía no incluye IA integrada."), blockedProblem);
   }
 }
 

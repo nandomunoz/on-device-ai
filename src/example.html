@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>On-Device AI</title>
-  <meta name="description" content="Usa una herramienta de IA en tu navegador, sin enviar tus textos a internet.">
+  <meta name="description" content="Usa una herramienta de IA en tu navegador, sin enviar tus textos a internet." data-i18n-attr="content">
   <meta name="apple-mobile-web-app-title" content="On-Device AI">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#0f2f6b" media="(prefers-color-scheme: light)">
@@ -12,23 +12,14 @@
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
   <script src="assets/js/theme.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/i18n/en.js"></script>
+  <script src="assets/js/i18n/ar.js"></script>
+  <script src="assets/js/components.js"></script>
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="logo" href="./">On-Device <span class="logo-mark">AI</span></a>
-      <nav class="topnav" aria-label="Principal">
-        <div class="nav-menu">
-          <a class="nav-link" href="./#tools" data-tools>Herramientas <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a>
-        </div>
-        <a class="nav-link" href="ayuda.html">Ayuda</a>
-      </nav>
-      <a class="btn btn-primary btn-sm" href="settings.html">Configuración</a>
-      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Activar el modo oscuro"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0.01 0z M12 2v2 M12 20v2 M4.93 4.93l1.41 1.41 M17.66 17.66l1.41 1.41 M2 12h2 M20 12h2 M4.93 19.07l1.41-1.41 M17.66 6.34l1.41-1.41"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
-      <button type="button" class="theme-toggle contrast-toggle" id="contrast-toggle" aria-pressed="false" aria-label="Activar el contraste alto" title="Activar el contraste alto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
-    </div>
-  </header>
+  <site-header></site-header>
   <main>
     <section class="hero hero-tool">
       <span id="tool-icon"></span>
@@ -42,48 +33,17 @@
       <p id="state" class="state" aria-live="polite"></p>
       <section id="result" class="card result" hidden aria-labelledby="result-title">
         <div class="result-head">
-          <h2 id="result-title">Resultado</h2>
-          <button type="button" id="copy" class="btn btn-secondary btn-sm" aria-live="polite">Copiar</button>
+          <h2 id="result-title" data-i18n>Resultado</h2>
+          <button type="button" id="copy" class="btn btn-secondary btn-sm" aria-live="polite" data-i18n>Copiar</button>
         </div>
         <div id="output" class="output"></div>
       </section>
       <div id="run-error" role="alert"></div>
-      <p class="center back-link"><a class="link" href="./">← Ver todas las herramientas</a></p>
+      <p class="center back-link"><a class="link" href="./" data-i18n>← Ver todas las herramientas</a></p>
     </div>
   </main>
-  <nav class="tabbar" aria-label="Navegación principal">
-    <a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8 M5 10v10h14V10 M10 20v-6h4v6"/></svg><span>Inicio</span></a>
-    <a href="./#tools" data-tools><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z"/></svg><span>Herramientas</span></a>
-    <a href="ayuda.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0.01 0z M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8 M12 17h.01"/></svg><span>Ayuda</span></a>
-    <a href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9a3 3 0 1 0 0.01 0z M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Ajustes</span></a>
-  </nav>
-  <footer class="footer">
-    <div class="footer-inner">
-      <div class="footer-brand">
-        <a class="logo" href="./">On-Device <span class="logo-mark">AI</span></a>
-        <p>Herramientas de IA que funcionan dentro de tu navegador. Tus textos no salen de tu equipo.</p>
-      </div>
-      <nav class="footer-col" aria-label="Herramientas">
-        <h2>Herramientas</h2>
-        <ul>
-          <li><a href="example.html?api=prompt">Preguntar a la IA</a></li>
-          <li><a href="example.html?api=summarizer">Resumir texto</a></li>
-          <li><a href="example.html?api=writer">Escribir texto</a></li>
-          <li><a href="example.html?api=translator">Traducir texto</a></li>
-        </ul>
-      </nav>
-      <nav class="footer-col" aria-label="Ayuda">
-        <h2>Ayuda</h2>
-        <ul>
-          <li><a href="ayuda.html">Preguntas frecuentes</a></li>
-          <li><a href="settings.html">Configuración</a></li>
-          <li><a href="./#quienes-somos">Quiénes somos</a></li>
-          <li><a href="./#tools">Todas las herramientas</a></li>
-        </ul>
-      </nav>
-    </div>
-    <p class="footer-bottom">© <span data-year>2026</span> On-Device AI · Hecho con estándares web, sin rastreadores.</p>
-  </footer>
+  <site-tabbar></site-tabbar>
+  <site-footer></site-footer>
   <script src="assets/js/apis.js"></script>
   <script src="assets/js/config.js"></script>
   <script src="assets/js/dialog.js"></script>

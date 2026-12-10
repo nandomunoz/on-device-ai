@@ -1,13 +1,13 @@
 const $ = (id) => document.getElementById(id);
 
-const LANGS = [...TRANSLATION_LANGS].map((c) => [c, languageNames(c)[0]]).sort((a, b) => a[1].localeCompare(b[1], "es"));
+const LANGS = [...TRANSLATION_LANGS].map((c) => [c, languageNames(c)[0]]).sort((a, b) => a[1].localeCompare(b[1], I18N.locale));
 
 // Cada herramienta: campos del formulario, la sesión que necesita (session) y la acción (run).
 // session(values) → [nombre de la API, opciones]: sirve para precalentarla (Sessions.warm) y para usarla.
 // ctx.monitor muestra el progreso de descarga del modelo; ctx.append escribe en streaming.
 const EXAMPLES = {
   prompt: {
-    fields: [{ id: "text", label: "Escribe tu pregunta", type: "textarea", value: "Explícame qué es un closure en JavaScript en 3 frases." }],
+    fields: [{ id: "text", label: t("Escribe tu pregunta"), type: "textarea", value: t("Explícame qué es un closure en JavaScript en 3 frases.") }],
     session: () => ["LanguageModel", {
       expectedInputs: [{ type: "text", languages: ["en", "es"] }],
       expectedOutputs: [{ type: "text", languages: [loadConfig().outputLanguage] }],
@@ -16,9 +16,9 @@ const EXAMPLES = {
   },
   summarizer: {
     fields: [
-      { id: "text", label: "Pega el texto que quieres resumir", type: "textarea", value: "Chrome incluye modelos de IA que se ejecutan en el propio dispositivo. Esto permite resumir, traducir o escribir texto sin enviar los datos a un servidor, reduce la latencia y funciona sin conexión una vez descargado el modelo. Para usarlos, la página llama a APIs como Summarizer, Translator o la Prompt API, que primero comprueban si el modelo está disponible y, si hace falta, lo descargan tras un gesto del usuario." },
-      { id: "type", label: "Tipo de resumen", type: "select", pref: "summaryType", options: [["key-points", "Ideas principales"], ["tldr", "En una frase"], ["teaser", "Introducción breve"], ["headline", "Titular"]] },
-      { id: "length", label: "¿Cómo de largo?", type: "segmented", pref: "summaryLength", options: [["short", "Corto", "Unas 3 líneas"], ["medium", "Medio", "Un párrafo"], ["long", "Largo", "Varios párrafos"]] },
+      { id: "text", label: t("Pega el texto que quieres resumir"), type: "textarea", value: t("Chrome incluye modelos de IA que se ejecutan en el propio dispositivo. Esto permite resumir, traducir o escribir texto sin enviar los datos a un servidor, reduce la latencia y funciona sin conexión una vez descargado el modelo. Para usarlos, la página llama a APIs como Summarizer, Translator o la Prompt API, que primero comprueban si el modelo está disponible y, si hace falta, lo descargan tras un gesto del usuario.") },
+      { id: "type", label: t("Tipo de resumen"), type: "select", pref: "summaryType", options: [["key-points", t("Ideas principales")], ["tldr", t("En una frase")], ["teaser", t("Introducción breve")], ["headline", t("Titular")]] },
+      { id: "length", label: t("¿Cómo de largo?"), type: "segmented", pref: "summaryLength", options: [["short", t("Corto"), t("Unas 3 líneas")], ["medium", t("Medio"), t("Un párrafo")], ["long", t("Largo"), t("Varios párrafos")]] },
     ],
     session: ({ type, length }) => ["Summarizer", { type, format: "plain-text", length, outputLanguage: loadConfig().outputLanguage }],
     // Con streaming el resumen se ve mientras se escribe (si el navegador no lo ofrece, llega de una vez).
@@ -27,26 +27,26 @@ const EXAMPLES = {
   },
   writer: {
     fields: [
-      { id: "text", label: "¿Qué quieres escribir?", type: "textarea", value: "Un correo corto pidiendo reprogramar una reunión para el jueves." },
-      { id: "tone", label: "Tono", type: "select", pref: "writerTone", options: [["neutral", "Neutral"], ["formal", "Formal"], ["casual", "Casual"]] },
-      { id: "length", label: "¿Cómo de largo?", type: "segmented", pref: "writerLength", options: [["short", "Corto", "Unas pocas frases"], ["medium", "Medio", "Un par de párrafos"], ["long", "Largo", "Un texto completo"]] },
+      { id: "text", label: t("¿Qué quieres escribir?"), type: "textarea", value: t("Un correo corto pidiendo reprogramar una reunión para el jueves.") },
+      { id: "tone", label: t("Tono"), type: "select", pref: "writerTone", options: [["neutral", t("Neutral")], ["formal", t("Formal")], ["casual", t("Casual")]] },
+      { id: "length", label: t("¿Cómo de largo?"), type: "segmented", pref: "writerLength", options: [["short", t("Corto"), t("Unas pocas frases")], ["medium", t("Medio"), t("Un par de párrafos")], ["long", t("Largo"), t("Un texto completo")]] },
     ],
     session: ({ tone, length }) => ["Writer", { tone, format: "plain-text", length, outputLanguage: loadConfig().outputLanguage }],
     run: ({ text }, ctx, session) => ctx.stream(session.writeStreaming(text, { signal: ctx.signal })),
   },
   rewriter: {
     fields: [
-      { id: "text", label: "Pega tu texto", type: "textarea", value: "Oye, necesito que me mandes el informe ya, que lo necesito para hoy." },
-      { id: "tone", label: "¿Cómo quieres que suene?", type: "select", pref: "rewriterTone", options: [["more-formal", "Más formal"], ["as-is", "Igual, pero mejor escrito"], ["more-casual", "Más cercano"]] },
+      { id: "text", label: t("Pega tu texto"), type: "textarea", value: t("Oye, necesito que me mandes el informe ya, que lo necesito para hoy.") },
+      { id: "tone", label: t("¿Cómo quieres que suene?"), type: "select", pref: "rewriterTone", options: [["more-formal", t("Más formal")], ["as-is", t("Igual, pero mejor escrito")], ["more-casual", t("Más cercano")]] },
     ],
     session: ({ tone }) => ["Rewriter", { tone, format: "plain-text", length: "as-is", outputLanguage: loadConfig().outputLanguage }],
     run: ({ text }, ctx, session) => ctx.stream(session.rewriteStreaming(text, { signal: ctx.signal })),
   },
   translator: {
     fields: [
-      { id: "text", label: "Texto a traducir", type: "textarea", value: "Hello, how are you today?" },
-      { id: "source", label: "Del", type: "select", pref: "translateFrom", options: LANGS, value: "en" },
-      { id: "target", label: "Al", type: "select", pref: "translateTo", options: LANGS, value: "es" },
+      { id: "text", label: t("Texto a traducir"), type: "textarea", value: "Hello, how are you today?" },
+      { id: "source", label: t("Del"), type: "select", pref: "translateFrom", options: LANGS, value: "en" },
+      { id: "target", label: t("Al"), type: "select", pref: "translateTo", options: LANGS, value: "es" },
     ],
     session: ({ source, target }) => ["Translator", { sourceLanguage: source, targetLanguage: target }],
     run: async ({ text }, ctx, session) =>
@@ -54,14 +54,14 @@ const EXAMPLES = {
   },
   anonymizer: {
     fields: [
-      { id: "text", label: "Pega el texto que quieres proteger", type: "textarea", value: "Hola, soy Ana García y vivo en la calle Mayor 5 de Valladolid. Mi teléfono es 612 345 678 y mi correo ana.garcia@correo.es. Trabajo en Talleres López y mi DNI es 12345678Z." },
-      { id: "also", label: "Tapar también", type: "checks", options: [
-        ["secrets", "Claves, contraseñas y tokens", "API keys, password=…, archivos .env, cookies o claves SSH", true],
-        ["users", "Usuarios de redes sociales", "Como @ana_garcia", true],
-        ["urls", "Enlaces (URLs)", "Direcciones web completas", false],
-        ["paths", "Rutas de archivos", "Como C:\\Users\\ana\\… o /home/ana/…", false],
-        ["devices", "Datos de equipos y redes", "Direcciones MAC, identificadores, servidores internos o cuentas de la nube", false],
-        ["special", "Salud y otros datos delicados", "Enfermedades, medicamentos, religión, ideas políticas… Solo con IA, y puede pasar alguno por alto", false],
+      { id: "text", label: t("Pega el texto que quieres proteger"), type: "textarea", value: t("Hola, soy Ana García y vivo en la calle Mayor 5 de Valladolid. Mi teléfono es 612 345 678 y mi correo ana.garcia@correo.es. Trabajo en Talleres López y mi DNI es 12345678Z.") },
+      { id: "also", label: t("Tapar también"), type: "checks", options: [
+        ["secrets", t("Claves, contraseñas y tokens"), t("API keys, password=…, archivos .env, cookies o claves SSH"), true],
+        ["users", t("Usuarios de redes sociales"), t("Como @ana_garcia"), true],
+        ["urls", t("Enlaces (URLs)"), t("Direcciones web completas"), false],
+        ["paths", t("Rutas de archivos"), t("Como C:\\Users\\ana\\… o /home/ana/…"), false],
+        ["devices", t("Datos de equipos y redes"), t("Direcciones MAC, identificadores, servidores internos o cuentas de la nube"), false],
+        ["special", t("Salud y otros datos delicados"), t("Enfermedades, medicamentos, religión, ideas políticas… Solo con IA, y puede pasar alguno por alto"), false],
       ] },
     ],
     session: () => ["LanguageModel", {
@@ -71,7 +71,7 @@ const EXAMPLES = {
     custom: true, // tiene su propio flujo (runAnonymizer): funciona con IA del navegador, programa local o sin IA
   },
   describer: {
-    fields: [{ id: "image", label: "Tu foto", type: "image" }],
+    fields: [{ id: "image", label: t("Tu foto"), type: "image" }],
     session: () => ["LanguageModel", {
       expectedInputs: [{ type: "text", languages: ["es", "en"] }, { type: "image" }],
       expectedOutputs: [{ type: "text", languages: [loadConfig().outputLanguage] }],
@@ -79,7 +79,7 @@ const EXAMPLES = {
     custom: true, // flujo propio (runDescriber): texto alternativo + descripción
   },
   detector: {
-    fields: [{ id: "text", label: "Pega un texto", type: "textarea", value: "Bonjour tout le monde, comment allez-vous ?" }],
+    fields: [{ id: "text", label: t("Pega un texto"), type: "textarea", value: "Bonjour tout le monde, comment allez-vous ?" }],
     session: () => ["LanguageDetector", {}],
     async run({ text }, ctx, session) {
       const results = await session.detect(text, { signal: ctx.signal });
@@ -91,13 +91,13 @@ const EXAMPLES = {
 // ---------- Tapar datos personales ----------
 // mode: "browser" (IA del navegador), "server" (programa local) o "basic" (solo reglas fijas).
 async function runAnonymizer(example, { text, also = "" }, ctx, mode) {
-  ctx.state("Buscando datos personales…");
+  ctx.state(t("Buscando datos personales…"));
   const extras = Object.fromEntries(also.split(",").filter(Boolean).map((k) => [k, true]));
   let entities = Anonymizer.rules(text, extras);
   const aiOpts = { special: !!extras.special };
   // Lo que encuentran las reglas se ve al instante; la IA añade después nombres y lugares.
   if (mode !== "basic") showAnonymized(text, entities, ctx, "searching", aiOpts);
-  const progress = (i, n) => ctx.state(n > 1 ? `Buscando nombres: parte ${Math.min(i + 1, n)} de ${n}…` : "Buscando nombres…");
+  const progress = (i, n) => ctx.state(n > 1 ? t("Buscando nombres: parte {i} de {n}…", { i: Math.min(i + 1, n), n }) : t("Buscando nombres…"));
   if (mode === "browser") {
     const [name, options] = example.session();
     const ai = await Sessions.run(name, options, ctx, (session) =>
@@ -107,7 +107,7 @@ async function runAnonymizer(example, { text, also = "" }, ctx, mode) {
   } else if (mode === "server") {
     const cfg = loadConfig();
     const h = await LocalAI.health(cfg.baseUrl, cfg.model, cfg.timeoutSec * 1000);
-    if (h.state !== "available") throw new Error(h.message ?? "El servidor local no está disponible.");
+    if (h.state !== "available") throw Object.assign(new Error(h.message ?? t("El servidor local no está disponible.")), { state: h.state });
     const ask = async (prompt, schema) => {
       let out = "";
       const shape = `{${Object.keys(schema.properties).map((k) => `"${k}":[]`).join(",")}}`;
@@ -133,8 +133,8 @@ function showAnonymized(text, entities, ctx, mode, aiOpts = {}) {
   const view = (masked) => {
     const div = document.createElement("div");
     div.className = "anon-text";
-    for (const part of masked.split(/(\{\{[A-ZÁÉÍÓÚÑ]+ \d+\}\})/)) {
-      if (/^\{\{[A-ZÁÉÍÓÚÑ]+ \d+\}\}$/.test(part)) div.append(Object.assign(document.createElement("mark"), { className: "anon-tag", textContent: part }));
+    for (const part of masked.split(/(\{\{[\p{Lu}\p{Lo}]+ \d+\}\})/u)) {
+      if (/^\{\{[\p{Lu}\p{Lo}]+ \d+\}\}$/u.test(part)) div.append(Object.assign(document.createElement("mark"), { className: "anon-tag", textContent: part }));
       else if (part) div.append(part);
     }
     return div;
@@ -153,25 +153,25 @@ function showAnonymized(text, entities, ctx, mode, aiOpts = {}) {
   const listCard = document.createElement("section");
   listCard.className = "card";
   const h = document.createElement("h3");
-  h.textContent = first.items.length ? `Datos tapados (${first.items.length})` : "No hemos encontrado datos personales";
+  h.textContent = first.items.length ? t("Datos tapados ({n})", { n: first.items.length }) : t("No hemos encontrado datos personales");
   const hint = document.createElement("p");
   hint.className = "muted small";
-  hint.textContent = first.items.length ? "Desmarca lo que no quieras tapar." : "Revisa el texto por si acaso antes de compartirlo.";
+  hint.textContent = first.items.length ? t("Desmarca lo que no quieras tapar.") : t("Revisa el texto por si acaso antes de compartirlo.");
   listCard.append(h, hint);
   if (mode === "searching") {
     const note = document.createElement("p");
     note.className = "muted small";
     note.textContent = aiOpts.special
-      ? "Buscando también nombres, organizaciones, lugares y datos delicados con la IA…"
-      : "Buscando también nombres, organizaciones y lugares con la IA…";
+      ? t("Buscando también nombres, organizaciones, lugares y datos delicados con la IA…")
+      : t("Buscando también nombres, organizaciones y lugares con la IA…");
     listCard.append(note);
   }
   if (mode === "basic") {
     const note = document.createElement("p");
     note.className = "notice";
-    note.textContent = "Modo básico: tapamos correos, teléfonos, documentos, cuentas, tarjetas, matrículas, direcciones IP y más. " +
-      (aiOpts.special ? "Los nombres, lugares y datos de salud necesitan la IA" : "Para tapar también nombres y lugares hace falta la IA") +
-      " (mira Configuración).";
+    note.textContent = aiOpts.special
+      ? t("Modo básico: tapamos correos, teléfonos, documentos, cuentas, tarjetas, matrículas, direcciones IP y más. Los nombres, lugares y datos de salud necesitan la IA (mira Configuración).")
+      : t("Modo básico: tapamos correos, teléfonos, documentos, cuentas, tarjetas, matrículas, direcciones IP y más. Para tapar también nombres y lugares hace falta la IA (mira Configuración).");
     listCard.append(note);
   }
   if (first.items.length) {
@@ -205,22 +205,22 @@ function showAnonymized(text, entities, ctx, mode, aiOpts = {}) {
   const back = document.createElement("section");
   back.className = "card anon-restore";
   const bh = document.createElement("h3");
-  bh.textContent = "¿Ya tienes la respuesta de la otra IA?";
+  bh.textContent = t("¿Ya tienes la respuesta de la otra IA?");
   const bp = document.createElement("p");
   bp.className = "muted small";
-  bp.textContent = "Pégala aquí y volvemos a poner los datos reales. No se guarda nada: al cerrar la página desaparece.";
+  bp.textContent = t("Pégala aquí y volvemos a poner los datos reales. No se guarda nada: al cerrar la página desaparece.");
   const area = document.createElement("textarea");
   area.id = "restore-in";
-  area.setAttribute("aria-label", "Respuesta de la otra IA");
-  area.placeholder = "Pega aquí la respuesta…";
+  area.setAttribute("aria-label", t("Respuesta de la otra IA"));
+  area.placeholder = t("Pega aquí la respuesta…");
   const out = document.createElement("div");
   out.className = "output anon-text";
   out.hidden = true;
   out.setAttribute("aria-live", "polite");
   const row = document.createElement("div");
   row.className = "btn-row";
-  const go = Object.assign(document.createElement("button"), { type: "button", className: "btn btn-primary btn-sm", textContent: "Volver a poner los datos" });
-  const copy = Object.assign(document.createElement("button"), { type: "button", className: "btn btn-secondary btn-sm", textContent: "Copiar", hidden: true });
+  const go = Object.assign(document.createElement("button"), { type: "button", className: "btn btn-primary btn-sm", textContent: t("Volver a poner los datos") });
+  const copy = Object.assign(document.createElement("button"), { type: "button", className: "btn btn-secondary btn-sm", textContent: t("Copiar"), hidden: true });
   copy.setAttribute("aria-live", "polite"); // aria-live: el lector anuncia "Copiado ✓" al cambiar el texto
   go.addEventListener("click", () => {
     out.textContent = Anonymizer.restore(area.value, items);
@@ -229,11 +229,11 @@ function showAnonymized(text, entities, ctx, mode, aiOpts = {}) {
   copy.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(out.textContent);
-      copy.textContent = "Copiado ✓";
+      copy.textContent = t("Copiado ✓");
     } catch {
-      copy.textContent = "No se pudo copiar";
+      copy.textContent = t("No se pudo copiar");
     }
-    setTimeout(() => (copy.textContent = "Copiar"), 1800);
+    setTimeout(() => (copy.textContent = t("Copiar")), 1800);
   });
   row.append(go, copy);
   back.append(bh, bp, area, row, out);
@@ -272,11 +272,11 @@ function buildImageField(f) {
   const drop = document.createElement("label");
   drop.className = "drop";
   drop.htmlFor = f.id;
-  drop.append(Icons.el("download", "drop-icon"), Object.assign(document.createElement("strong"), { textContent: "Elige una foto o arrástrala aquí" }),
-    Object.assign(document.createElement("span"), { className: "muted small", textContent: "También puedes pegarla con Ctrl+V. No sale de tu equipo." }));
+  drop.append(Icons.el("download", "drop-icon"), Object.assign(document.createElement("strong"), { textContent: t("Elige una foto o arrástrala aquí") }),
+    Object.assign(document.createElement("span"), { className: "muted small", textContent: t("También puedes pegarla con Ctrl+V. No sale de tu equipo.") }));
   const preview = document.createElement("img");
   preview.className = "drop-preview";
-  preview.alt = "Foto elegida";
+  preview.alt = t("Foto elegida");
   preview.hidden = true;
   const error = document.createElement("span");
   error.className = "field-error";
@@ -285,18 +285,18 @@ function buildImageField(f) {
 
   async function use(file) {
     if (!file || !file.type.startsWith("image/")) {
-      error.textContent = "Eso no parece una imagen. Prueba con una foto JPG o PNG.";
+      error.textContent = t("Eso no parece una imagen. Prueba con una foto JPG o PNG.");
       return;
     }
     try {
       input.prepared = await prepareImage(file);
       preview.src = input.prepared.toDataURL("image/jpeg", 0.8);
       preview.hidden = false;
-      drop.querySelector("strong").textContent = "Cambiar foto";
+      drop.querySelector("strong").textContent = t("Cambiar foto");
       error.textContent = "";
       input.dispatchEvent(new Event("change", { bubbles: true }));
     } catch {
-      error.textContent = "No pudimos abrir esa imagen. Prueba con otra.";
+      error.textContent = t("No pudimos abrir esa imagen. Prueba con otra.");
     }
   }
   input.addEventListener("change", (e) => e.isTrusted && use(input.files[0]));
@@ -325,16 +325,16 @@ async function runDescriber(example, ctx, mode) {
     sec.className = "describe-block";
     const h = Object.assign(document.createElement("h3"), { textContent: title });
     const p = Object.assign(document.createElement("p"), { className: "describe-text" });
-    const copy = Object.assign(document.createElement("button"), { type: "button", className: "btn btn-secondary btn-sm", textContent: "Copiar", hidden: true });
+    const copy = Object.assign(document.createElement("button"), { type: "button", className: "btn btn-secondary btn-sm", textContent: t("Copiar"), hidden: true });
   copy.setAttribute("aria-live", "polite"); // aria-live: el lector anuncia "Copiado ✓" al cambiar el texto
     copy.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(p.textContent);
-        copy.textContent = "Copiado ✓";
+        copy.textContent = t("Copiado ✓");
       } catch {
-        copy.textContent = "No se pudo copiar";
+        copy.textContent = t("No se pudo copiar");
       }
-      setTimeout(() => (copy.textContent = "Copiar"), 1800);
+      setTimeout(() => (copy.textContent = t("Copiar")), 1800);
     });
     const head = document.createElement("div");
     head.className = "describe-head";
@@ -342,23 +342,23 @@ async function runDescriber(example, ctx, mode) {
     sec.append(head, p);
     return { sec, p, copy };
   };
-  const alt = block("Texto alternativo");
-  const desc = block("Descripción");
+  const alt = block(t("Texto alternativo"));
+  const desc = block(t("Descripción"));
   node.append(alt.sec, desc.sec);
-  const update = () => ctx.showCustom(node, `**Texto alternativo:** ${alt.p.textContent}\n\n**Descripción:** ${desc.p.textContent}`);
+  const update = () => ctx.showCustom(node, `**${t("Texto alternativo")}:** ${alt.p.textContent}\n\n**${t("Descripción")}:** ${desc.p.textContent}`);
   update();
 
   if (mode === "server") {
     const cfg = loadConfig();
     const h = await LocalAI.health(cfg.baseUrl, cfg.model, cfg.timeoutSec * 1000);
-    if (h.state !== "available") throw new Error(h.message ?? "El servidor local no está disponible.");
+    if (h.state !== "available") throw Object.assign(new Error(h.message ?? t("El servidor local no está disponible.")), { state: h.state });
     const image = { type: "image_url", image_url: { url: canvas.toDataURL("image/jpeg", 0.85) } };
     const ask = (text, target) => LocalAI.chat({ baseUrl: cfg.baseUrl, model: h.model, signal: ctx.signal,
       messages: [{ role: "user", content: [{ type: "text", text }, image] }], onToken: (t) => ((target.p.textContent += t), update()) });
-    ctx.state("Mirando la foto…");
+    ctx.state(t("Mirando la foto…"));
     await ask(ALT, alt);
     alt.copy.hidden = false;
-    ctx.state("Describiendo…");
+    ctx.state(t("Describiendo…"));
     await ask(DESC.replace("Ahora d", "D"), desc);
     desc.copy.hidden = false;
     return;
@@ -366,13 +366,13 @@ async function runDescriber(example, ctx, mode) {
 
   const [name, options] = example.session();
   await Sessions.run(name, options, ctx, async (session) => {
-    ctx.state("Mirando la foto…");
+    ctx.state(t("Mirando la foto…"));
     const t0 = performance.now();
     alt.p.textContent = (await session.prompt([{ role: "user", content: [{ type: "text", value: ALT }, { type: "image", value: canvas }] }], { signal: ctx.signal })).trim();
     console.info(`[IA] texto alternativo en ${Math.round(performance.now() - t0)} ms`);
     alt.copy.hidden = false;
     update();
-    ctx.state("Describiendo…");
+    ctx.state(t("Describiendo…"));
     for await (const chunk of session.promptStreaming(DESC, { signal: ctx.signal })) {
       desc.p.textContent += chunk;
       update();
@@ -384,14 +384,16 @@ async function runDescriber(example, ctx, mode) {
 /** Ejecuta la herramienta con la IA del navegador, usando la sesión precalentada si la hay. */
 function runBrowserTool(example, values, ctx) {
   const [name, options] = example.session(values);
-  const BUSY = { LanguageModel: "Generando…", Summarizer: "Resumiendo…", Writer: "Escribiendo…", Rewriter: "Reescribiendo…", Translator: "Traduciendo…", LanguageDetector: "Detectando…" };
+  const BUSY = { LanguageModel: t("Generando…"), Summarizer: t("Resumiendo…"), Writer: t("Escribiendo…"), Rewriter: t("Reescribiendo…"), Translator: t("Traduciendo…"), LanguageDetector: t("Detectando…") };
   return Sessions.run(name, options, ctx, (session) => {
-    ctx.state(BUSY[name] ?? "Generando…");
+    ctx.state(BUSY[name] ?? t("Generando…"));
     return example.run(values, ctx, session);
   });
 }
 
-const formatPct = (n) => `${n.toLocaleString("es", { maximumFractionDigits: 1 })} %`;
+const formatPct = (n) => `${n.toLocaleString(I18N.locale, { maximumFractionDigits: 1 })} %`;
+// Los nombres de idioma van en minúscula dentro de una frase solo en español ("está en francés").
+const inSentence = (s) => (I18N.lang === "es" ? s.toLocaleLowerCase("es") : s);
 
 // Líneas que devuelve el programa local → [{ code, pct }]. Admite "it (italiano): 91.9%",
 // "italiano (it): 91,9 %" o "Italiano: 91.9%" (en ese caso busca el idioma por su nombre).
@@ -403,8 +405,8 @@ function parseLanguageLines(text) {
     const CODE = "[a-z]{2,3}(?:-[a-z]{2,4})?";
     let code = line.match(new RegExp(`\\(\\s*(${CODE})\\s*\\)`, "i"))?.[1] ?? line.match(new RegExp(`^\\W*(${CODE})\\b(?!\\w)`, "i"))?.[1];
     if (!code) {
-      const word = line.match(/^\W*([^\s:(]+)/)?.[1]?.toLocaleLowerCase("es");
-      code = TRANSLATION_LANGS.find((c) => languageNames(c)[0].toLocaleLowerCase("es") === word);
+      const word = line.match(/^\W*([^\s:(]+)/)?.[1]?.toLocaleLowerCase(I18N.locale);
+      code = TRANSLATION_LANGS.find((c) => languageNames(c)[0].toLocaleLowerCase(I18N.locale) === word);
     }
     if (code) rows.push({ code: code.toLowerCase(), pct: Number(pct[1].replace(",", ".")) });
   }
@@ -417,7 +419,7 @@ function languageBars(rows) {
   wrap.className = "lang-bars";
   const top = document.createElement("p");
   top.className = "lang-bars-top";
-  top.append("Parece que está en ", Object.assign(document.createElement("strong"), { textContent: languageNames(rows[0].code)[0].toLocaleLowerCase("es") }));
+  top.append(t("Parece que está en "), Object.assign(document.createElement("strong"), { textContent: inSentence(languageNames(rows[0].code)[0]) }));
   const ul = document.createElement("ul");
   ul.className = "lang-bars-list";
   rows.forEach((r, i) => {
@@ -497,7 +499,7 @@ function setupPairNote(form) {
   note.className = "pair-note";
   note.setAttribute("aria-live", "polite");
   form.querySelector(".lang-pair").after(note);
-  const name = (code) => languageNames(code)[0].toLocaleLowerCase("es");
+  const name = (code) => inSentence(languageNames(code)[0]);
 
   const check = async () => {
     const pair = { sourceLanguage: $("source").value, targetLanguage: $("target").value };
@@ -505,22 +507,22 @@ function setupPairNote(form) {
     note.hidden = true;
     if (pair.sourceLanguage === pair.targetLanguage) {
       note.hidden = false;
-      note.textContent = "Elige dos idiomas distintos.";
+      note.textContent = t("Elige dos idiomas distintos.");
       return;
     }
     const { state } = await checkAvailability({ global: "Translator", args: [pair] }, loadConfig().timeoutSec * 1000);
     if (state === "available") return;
     note.hidden = false;
     if (state !== "downloadable" && state !== "downloading") {
-      note.textContent = `Tu navegador no puede traducir del ${name(pair.sourceLanguage)} al ${name(pair.targetLanguage)}. Prueba con otro idioma.`;
+      note.textContent = t("Tu navegador no puede traducir del {from} al {to}. Prueba con otro idioma.", { from: name(pair.sourceLanguage), to: name(pair.targetLanguage) });
       return;
     }
     const text = document.createElement("p");
-    text.textContent = `Para traducir del ${name(pair.sourceLanguage)} al ${name(pair.targetLanguage)} hay que descargar este idioma una vez. Ocupa poco y luego funciona sin internet.`;
+    text.textContent = t("Para traducir del {from} al {to} hay que descargar este idioma una vez. Ocupa poco y luego funciona sin internet.", { from: name(pair.sourceLanguage), to: name(pair.targetLanguage) });
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "btn btn-primary btn-sm";
-    btn.textContent = "Descargar ahora";
+    btn.textContent = t("Descargar ahora");
     const bar = document.createElement("progress");
     bar.max = 1;
     bar.value = 0;
@@ -529,17 +531,17 @@ function setupPairNote(form) {
       btn.disabled = true;
       bar.hidden = false;
       try {
-        const t = await BrowserAI.get("Translator").create({
+        const tr = await BrowserAI.get("Translator").create({
           ...pair,
           monitor: (m) => m.addEventListener("downloadprogress", (e) => {
             bar.value = e.loaded;
-            btn.textContent = `Descargando: ${Math.round(e.loaded * 100)}%`;
+            btn.textContent = t("Descargando: {n}%", { n: Math.round(e.loaded * 100) });
           }),
         });
-        t.destroy?.();
-        note.replaceChildren(Object.assign(document.createElement("p"), { className: "ok-text", textContent: `✓ Listo: ya puedes traducir al ${name(pair.targetLanguage)}.` }));
+        tr.destroy?.();
+        note.replaceChildren(Object.assign(document.createElement("p"), { className: "ok-text", textContent: t("✓ Listo: ya puedes traducir al {to}.", { to: name(pair.targetLanguage) }) }));
       } catch (err) {
-        note.replaceChildren(Help.card(Help.forError(err, { tool: "Traducir texto" }), 3));
+        note.replaceChildren(Help.card(Help.forError(err, { tool: t("Traducir texto") }), 3));
       }
     });
     note.append(text, btn, bar);
@@ -611,20 +613,20 @@ function buildField(f) {
   input = document.createElement("textarea");
   input.value = f.value ?? "";
   input.id = f.id;
-  input.placeholder = "Escribe o pega aquí tu texto…";
+  input.placeholder = t("Escribe o pega aquí tu texto…");
   const count = document.createElement("span");
   count.className = "field-count";
   const clear = document.createElement("button");
   clear.type = "button";
   clear.className = "btn btn-link btn-sm";
-  clear.textContent = "Vaciar";
+  clear.textContent = t("Vaciar");
   const hint = document.createElement("span");
   hint.className = "field-error";
   hint.id = `${f.id}-error`;
   hint.setAttribute("aria-live", "polite");
   const update = () => {
     const words = input.value.trim() ? input.value.trim().split(/\s+/).length : 0;
-    count.textContent = `${words} palabra${words === 1 ? "" : "s"}`;
+    count.textContent = words === 1 ? t("1 palabra") : t("{n} palabras", { n: words });
     clear.hidden = !input.value;
     if (input.value.trim()) {
       hint.textContent = "";
@@ -662,7 +664,7 @@ function setupHistory(tool, onOpen) {
   const title = document.createElement("h2");
   title.id = "history-title";
   title.className = "history-title";
-  title.append(Icons.el("clock", "history-icon"), "Tus respuestas anteriores");
+  title.append(Icons.el("clock", "history-icon"), t("Tus respuestas anteriores"));
   const list = document.createElement("ul");
   list.className = "history-list";
   const more = document.createElement("button");
@@ -697,8 +699,8 @@ function setupHistory(tool, onOpen) {
     const del = document.createElement("button");
     del.type = "button";
     del.className = "history-remove";
-    del.setAttribute("aria-label", `Quitar de la lista: ${preview(entry)}`);
-    del.title = "Quitar de la lista";
+    del.setAttribute("aria-label", t("Quitar de la lista: {text}", { text: preview(entry) }));
+    del.title = t("Quitar de la lista");
     del.append(Icons.el("x"));
     del.addEventListener("click", async () => {
       await AnswerHistory.remove(entry.id);
@@ -713,7 +715,7 @@ function setupHistory(tool, onOpen) {
     list.replaceChildren(...entries.slice(0, shown).map(item));
     const rest = entries.length - shown;
     more.hidden = rest <= 0;
-    more.textContent = `Ver más (${rest})`;
+    more.textContent = t("Ver más ({n})", { n: rest });
   }
 
   more.addEventListener("click", () => {
@@ -738,12 +740,12 @@ function swapButton() {
   b.type = "button";
   b.className = "swap";
   b.append(Icons.el("swap"));
-  b.title = "Intercambiar idiomas";
-  b.setAttribute("aria-label", "Intercambiar idiomas");
+  b.title = t("Intercambiar idiomas");
+  b.setAttribute("aria-label", t("Intercambiar idiomas"));
   b.addEventListener("click", () => {
     const s = $("source");
-    const t = $("target");
-    [s.value, t.value] = [t.value, s.value];
+    const tg = $("target");
+    [s.value, tg.value] = [tg.value, s.value];
   });
   return b;
 }
@@ -760,8 +762,8 @@ async function init() {
   const runError = $("run-error");
 
   if (!api || !example) {
-    $("title").textContent = "Herramienta no encontrada";
-    $("desc").textContent = "Vuelve al inicio y elige una herramienta.";
+    $("title").textContent = t("Herramienta no encontrada");
+    $("desc").textContent = t("Vuelve al inicio y elige una herramienta.");
     $("form").hidden = true;
     return;
   }
@@ -795,7 +797,7 @@ async function init() {
   checking.setAttribute("aria-busy", "true");
   const sr = document.createElement("span");
   sr.className = "sr-only";
-  sr.textContent = "Comprobando si la herramienta está lista…";
+  sr.textContent = t("Comprobando si la herramienta está lista…");
   checking.append(sr);
   for (const kind of ["label", "box", "short", "button"]) {
     const line = document.createElement("span");
@@ -819,12 +821,12 @@ async function init() {
     const current = () => Object.fromEntries(example.fields.map((f) => [f.id, $(f.id).value]));
     const warm = () => Sessions.warm(...example.session(current()));
     (window.requestIdleCallback ?? setTimeout)(warm);
-    let t;
+    let timer;
     form.addEventListener("change", () => {
-      clearTimeout(t);
-      t = setTimeout(warm, 400);
+      clearTimeout(timer);
+      timer = setTimeout(warm, 400);
     });
-    form.addEventListener("click", (e) => e.target.closest(".segmented, .swap") && (clearTimeout(t), (t = setTimeout(warm, 400))));
+    form.addEventListener("click", (e) => e.target.closest(".segmented, .swap") && (clearTimeout(timer), (timer = setTimeout(warm, 400))));
   }
   // Programa del equipo (Ollama): el modelo se carga en memoria mientras la persona escribe.
   if (usesServer() && check.state === "available") LocalAI.preload(loadConfig().baseUrl, check.model);
@@ -832,11 +834,11 @@ async function init() {
   else if (check.state === "basic") {
     const note = $("first-time");
     note.hidden = false;
-    note.textContent = "Funciona en modo básico: tapa correos, teléfonos, DNI, cuentas y tarjetas. Para los nombres hace falta la IA.";
+    note.textContent = t("Funciona en modo básico: tapa correos, teléfonos, DNI, cuentas y tarjetas. Para los nombres hace falta la IA.");
   } else if (check.state !== "available") {
     const note = $("first-time");
     note.hidden = false;
-    note.textContent = "La primera vez se descargará el modelo de IA (unos minutos). Después funciona sin internet.";
+    note.textContent = t("La primera vez se descargará el modelo de IA (unos minutos). Después funciona sin internet.");
   }
 
   // Enlace "Cancelar": va justo debajo del resultado y se queda pegado al borde inferior de la pantalla
@@ -844,7 +846,7 @@ async function init() {
   const stopBtn = document.createElement("button");
   stopBtn.type = "button";
   stopBtn.className = "btn btn-link btn-cancel";
-  stopBtn.textContent = "Cancelar";
+  stopBtn.textContent = t("Cancelar");
   const stopBar = document.createElement("div");
   stopBar.className = "stop-bar";
   stopBar.hidden = true;
@@ -871,7 +873,7 @@ async function init() {
       spinner.setAttribute("aria-hidden", "true");
       busyLabel = document.createElement("span");
       busyLabel.className = "btn-dots";
-      busyLabel.textContent = "Pensando";
+      busyLabel.textContent = t("Pensando");
       button.setAttribute("aria-busy", "true");
       button.replaceChildren(spinner, busyLabel);
     } else {
@@ -897,11 +899,11 @@ async function init() {
     get signal() {
       return controller?.signal;
     },
-    state: (t) => {
-      state.textContent = t;
-      if (busyLabel && t) {
-        busyLabel.textContent = t.replace(/…$/, "");
-        busyLabel.classList.toggle("btn-dots", !t.includes("%")); // con porcentaje no hacen falta los puntos
+    state: (msg) => {
+      state.textContent = msg;
+      if (busyLabel && msg) {
+        busyLabel.textContent = msg.replace(/…$/, "");
+        busyLabel.classList.toggle("btn-dots", !msg.includes("%")); // con porcentaje no hacen falta los puntos
       }
     },
     set: (t) => {
@@ -944,7 +946,7 @@ async function init() {
       schedule();
     },
     monitor: (m) =>
-      m.addEventListener("downloadprogress", (e) => ctx.state(`Descargando el modelo: ${Math.round(e.loaded * 100)}%`)),
+      m.addEventListener("downloadprogress", (e) => ctx.state(t("Descargando el modelo: {n}%", { n: Math.round(e.loaded * 100) }))),
   };
   const origSet = ctx.set;
   ctx.set = (t) => {
@@ -967,17 +969,17 @@ async function init() {
   $("copy").addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(raw);
-      $("copy").textContent = "Copiado ✓";
+      $("copy").textContent = t("Copiado ✓");
     } catch {
-      $("copy").textContent = "No se pudo copiar";
+      $("copy").textContent = t("No se pudo copiar");
     }
-    setTimeout(() => ($("copy").textContent = "Copiar"), 1800);
+    setTimeout(() => ($("copy").textContent = t("Copiar")), 1800);
   });
 
   const stoppedNote = (hasText) => {
     const p = document.createElement("p");
     p.className = "stopped-note";
-    p.append(Icons.el("stop", "stop-icon"), hasText ? "Lo detuviste. Te dejamos el texto que se alcanzó a escribir." : "Lo detuviste antes de que hubiera respuesta.");
+    p.append(Icons.el("stop", "stop-icon"), hasText ? t("Lo detuviste. Te dejamos el texto que se alcanzó a escribir.") : t("Lo detuviste antes de que hubiera respuesta."));
     return p;
   };
 
@@ -997,7 +999,7 @@ async function init() {
     else ctx.set(entry.output);
     const note = document.createElement("p");
     note.className = "stopped-note";
-    note.append(Icons.el("clock", "stop-icon"), `Respuesta guardada. ${AnswerHistory.ago(entry.createdAt)}.`);
+    note.append(Icons.el("clock", "stop-icon"), t("Respuesta guardada. {when}.", { when: AnswerHistory.ago(entry.createdAt) }));
     runError.append(note);
     result.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   });
@@ -1007,14 +1009,14 @@ async function init() {
     // Validación amable: el campo principal no puede estar vacío.
     if (example.fields[0].type === "image") {
       if (!$("image").prepared) {
-        $("image-error").textContent = "Elige una foto primero.";
+        $("image-error").textContent = t("Elige una foto primero.");
         $("image").focus();
         return;
       }
     } else if (!$("text").value.trim()) {
       const text = $("text");
       text.setAttribute("aria-invalid", "true");
-      $("text-error").textContent = "Escribe algo primero.";
+      $("text-error").textContent = t("Escribe algo primero.");
       text.focus();
       return;
     }
@@ -1024,7 +1026,7 @@ async function init() {
     controller = new AbortController();
     setBusy(true);
     stopBtn.focus({ preventScroll: true }); // el botón principal queda desactivado: el foco pasa a "Cancelar"
-    ctx.state("Pensando…");
+    ctx.state(t("Pensando…"));
     try {
       if (id === "describer") await runDescriber(example, ctx, usesServer() ? "server" : "browser");
       else if (example.custom) await runAnonymizer(example, values, ctx, check.state === "basic" ? "basic" : usesServer() ? "server" : "browser");
@@ -1037,7 +1039,7 @@ async function init() {
         }
       }
       else await runBrowserTool(example, values, ctx);
-      ctx.state(raw ? "Respuesta lista ✓" : ""); // se anuncia al terminar (el texto en streaming no se lee a trozos)
+      ctx.state(raw ? t("Respuesta lista ✓") : ""); // se anuncia al terminar (el texto en streaming no se lee a trozos)
       paint(); // pinta el texto completo al terminar
       result.hidden = !raw;
       result.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });

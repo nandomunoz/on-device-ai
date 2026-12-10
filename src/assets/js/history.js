@@ -96,12 +96,12 @@ const AnswerHistory = (() => {
   /** "ahora mismo", "hace 5 min", "ayer"… */
   function ago(ts) {
     const secs = Math.round((Date.now() - ts) / 1000);
-    if (secs < 45) return "Ahora mismo";
-    const rtf = new Intl.RelativeTimeFormat("es", { numeric: "auto" });
+    if (secs < 45) return t("Ahora mismo");
+    const rtf = new Intl.RelativeTimeFormat(I18N.locale, { numeric: "auto" });
     if (secs < 3600) return rtf.format(-Math.round(secs / 60), "minute");
     if (secs < 86400) return rtf.format(-Math.round(secs / 3600), "hour");
     if (secs < 7 * 86400) return rtf.format(-Math.round(secs / 86400), "day");
-    return new Date(ts).toLocaleDateString("es", { day: "numeric", month: "short", year: "numeric" });
+    return new Date(ts).toLocaleDateString(I18N.locale, { day: "numeric", month: "short", year: "numeric" });
   }
 
   return { enabled, add, list, remove, count, clear, ago };

@@ -48,39 +48,7 @@ const Theme = (() => {
   dark.addEventListener("change", () => dispatchEvent(new Event("themechange")));
   contrast.addEventListener("change", () => apply(read())); // el equipo pide (o deja de pedir) más contraste
 
-  // Botón sol/luna de la cabecera: cambia al contrario de lo que se ve.
-  addEventListener("DOMContentLoaded", () => {
-    const btn = document.getElementById("theme-toggle");
-    if (!btn) return;
-    const label = () => {
-      const text = isDark() ? "Activar el modo claro" : "Activar el modo oscuro";
-      btn.setAttribute("aria-label", text);
-      btn.title = text;
-    };
-    btn.addEventListener("click", () => set(isDark() ? "light" : "dark"));
-    addEventListener("themechange", label);
-    label();
-  });
-
-  // Botón de contraste alto de la cabecera: lo activa o lo quita, y se guarda como la Apariencia de Configuración.
-  addEventListener("DOMContentLoaded", () => {
-    const btn = document.getElementById("contrast-toggle");
-    if (!btn) return;
-    const on = () => root.dataset.theme === "high-contrast";
-    const label = () => {
-      const text = on() ? "Quitar el contraste alto" : "Activar el contraste alto";
-      btn.setAttribute("aria-pressed", String(on()));
-      btn.setAttribute("aria-label", text);
-      btn.title = text;
-    };
-    btn.addEventListener("click", () => {
-      if (!on()) return set("high-contrast");
-      // Al quitarlo: "auto" salvo que el equipo pida más contraste (entonces auto volvería a ponerlo).
-      set(contrast.matches ? (dark.matches ? "dark" : "light") : "auto");
-    });
-    addEventListener("themechange", label);
-    label();
-  });
+  // El botón de la cabecera es <theme-mode> (components.js).
 
   return { apply, set, isDark, read };
 })();

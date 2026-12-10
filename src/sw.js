@@ -3,7 +3,7 @@
 //     por detrás, se pide la versión nueva para la próxima visita.
 //   - En desarrollo (localhost): primero la red, para ver siempre lo último; la caché solo de respaldo.
 const DEV = location.hostname === "localhost";
-const CACHE = "on-device-ai-v54";
+const CACHE = "on-device-ai-v63";
 const SHELL = [
   "./",
   "index.html",
@@ -13,6 +13,10 @@ const SHELL = [
   "assets/js/pages/index.js",
   "assets/js/pages/example.js",
   "assets/js/theme.js",
+  "assets/js/i18n.js",
+  "assets/js/i18n/en.js",
+  "assets/js/i18n/ar.js",
+  "assets/js/components.js",
   "assets/js/config.js",
   "assets/js/dialog.js",
   "assets/js/providers/browser.js",

@@ -2,7 +2,7 @@
 
 > Guía de diseño y normas para contribuir: [AGENTS.md](AGENTS.md).
 
-Herramientas de IA que funcionan **dentro del navegador**: preguntar, resumir, escribir, mejorar textos, traducir y detectar idioma. Es una PWA en HTML, CSS y JavaScript puros, una sola librería copiada en el proyecto (markdown-it, para dar formato a las respuestas) y sin paso de build, lista para publicarse en GitHub Pages.
+Herramientas de IA que funcionan **dentro del navegador**: preguntar, resumir, escribir, mejorar textos, traducir y detectar idioma. La interfaz está en inglés (por defecto), español y árabe (de derecha a izquierda); cómo traducir textos nuevos, en [AGENTS.md](AGENTS.md). Es una PWA en HTML, CSS y JavaScript puros, una sola librería copiada en el proyecto (markdown-it, para dar formato a las respuestas) y sin paso de build, lista para publicarse en GitHub Pages.
 
 ## Proveedores
 
@@ -32,9 +32,10 @@ Todas las rutas son relativas, así que funciona tanto en la raíz de un dominio
 
 ```
 src/                           raíz web (la publica GitHub Pages)
-├── index.html                 detector de APIs
-├── example.html               ejemplo interactivo de cada API (?api=prompt…)
+├── index.html                 portada: las herramientas y si puedes usarlas
+├── example.html               una herramienta (?api=summarizer…)
 ├── settings.html              configuración, modelos y almacenamiento
+├── ayuda.html                 ayuda: preguntas frecuentes con buscador
 ├── 404.html                   página de error de GitHub Pages
 ├── manifest.webmanifest       manifiesto PWA
 ├── sw.js                      service worker (network-first + caché offline)
@@ -44,19 +45,23 @@ src/                           raíz web (la publica GitHub Pages)
     ├── css/style.css          estilos
     ├── icons/                 iconos de la app
     └── js/
+        ├── i18n.js            idioma de la interfaz (inglés, español, árabe): t(), data-i18n
+        ├── i18n/              traducciones: en.js y ar.js (la clave es el texto español)
+        ├── components.js      web components: cabecera, barra inferior, pie, idioma, apariencia, instalar
         ├── apis.js            lista de tareas, checkTask() y checkAvailability()
         ├── config.js          preferencias en localStorage
         ├── help.js            catálogo de problemas y cómo mostrarlos
+        ├── faq.js             preguntas de la página de ayuda
         ├── nav.js             marca la pestaña activa
         ├── tasks.js           prompts de cada tarea para el servidor local
         ├── providers/
         │   ├── browser.js     adaptador de la IA integrada del navegador
         │   └── local.js       cliente OpenAI-compatible (fetch + streaming SSE)
-        └── pages/             un script por página (index, example, settings)
+        └── pages/             un script por página (index, example, settings, ayuda)
 ```
 
 ## Notas
 
 - `sw.js` y `manifest.webmanifest` deben estar en la raíz de `src/` para que el service worker controle todo el sitio.
 - Si añades archivos, agrégalos a `SHELL` en `sw.js` y sube la versión de `CACHE`.
-- Los scripts son clásicos (no módulos) y comparten globales: `apis.js`, `config.js`, `providers/*.js` y `tasks.js` se cargan antes que los demás.
+- Los scripts son clásicos (no módulos) y comparten globales. En `<head>` van `theme.js`, `i18n.js`, `i18n/*.js` y `components.js`; al final del `<body>`, `apis.js`, `config.js`, `providers/*.js` y `tasks.js` antes que los demás.

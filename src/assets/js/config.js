@@ -8,7 +8,8 @@ const DEFAULT_CONFIG = {
   baseUrl: "http://localhost:11434/v1", // Ollama por defecto (LM Studio: :1234/v1, llama.cpp: :8080/v1)
   model: "", // vacío = el primero que ofrezca el servidor
   // Idioma de las respuestas (Preguntar, Resumir, Escribir y Mejorar). Por defecto, el del navegador si se admite.
-  outputLanguage: ["es", "en", "ja"].find((l) => (navigator.language || "").toLowerCase().startsWith(l)) ?? "es",
+  // Por defecto, el idioma de la interfaz (inglés, español o árabe).
+  outputLanguage: ["en", "es", "ar"].includes(I18N.lang) ? I18N.lang : "en",
   customSampling: false, // si es true se usan temperature y topK
   temperature: 1,
   topK: 3,
@@ -42,7 +43,13 @@ function saveConfig(config) {
 }
 
 function resetConfig() {
+  // El idioma de la interfaz (lang, de i18n.js) se conserva: restablecer no cambia el idioma de la página.
+  let lang;
+  try {
+    lang = JSON.parse(localStorage.getItem(CONFIG_KEY) || "{}").lang;
+  } catch {}
   localStorage.removeItem(CONFIG_KEY);
+  if (lang) localStorage.setItem(CONFIG_KEY, JSON.stringify({ v: DEFAULT_CONFIG.v, lang }));
   return { ...DEFAULT_CONFIG };
 }
 

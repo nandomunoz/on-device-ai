@@ -57,7 +57,7 @@ const BrowserAI = (() => {
     const ua = navigator.userAgent;
     const brands = (navigator.userAgentData?.brands ?? []).map((b) => b.brand).join(" ");
     const browser = /Electron\//.test(ua)
-      ? "Navegador embebido (Electron)"
+      ? t("Navegador embebido (Electron)")
       : /Edg\//.test(ua) || /Edge/.test(brands)
         ? "Microsoft Edge"
         : /OPR\//.test(ua)
@@ -68,8 +68,8 @@ const BrowserAI = (() => {
               ? "Google Chrome"
               : /Safari\//.test(ua)
                 ? "Safari"
-                : "Navegador desconocido";
-    const model = { "Google Chrome": "Gemini Nano", "Microsoft Edge": "Aion Instruct" }[browser] ?? "modelo del navegador";
+                : t("Navegador desconocido");
+    const model = { "Google Chrome": "Gemini Nano", "Microsoft Edge": "Aion Instruct" }[browser] ?? t("modelo del navegador");
     const names = Object.keys(LEGACY_NAMES);
     const adapter = ADAPTERS.find((a) => names.some((n) => a.get(n)))?.id ?? null;
     const available = names.filter((n) => get(n));

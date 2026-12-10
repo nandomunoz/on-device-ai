@@ -21,7 +21,7 @@ const Dialog = (() => {
     heading.append(tagEl, titleEl);
     const close = el("button", "dialog-close");
     close.type = "button";
-    close.setAttribute("aria-label", "Cerrar");
+    close.setAttribute("aria-label", t("Cerrar"));
     close.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
     close.addEventListener("click", () => dialog.close());
     head.append(heading, close);

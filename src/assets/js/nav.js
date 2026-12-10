@@ -90,7 +90,7 @@
   if (tab && typeof Dialog !== "undefined") {
     tab.addEventListener("click", (e) => {
       e.preventDefault();
-      Dialog.open({ title: "Herramientas", body: toolList() });
+      Dialog.open({ title: t("Herramientas"), body: toolList() });
     });
   }
 })();

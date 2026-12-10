@@ -1,5 +1,5 @@
 // Plantillas de prompt para ejecutar cada tarea con un modelo de chat local.
-const LANG_NAMES = { es: "español", en: "inglés", ja: "japonés", fr: "francés", de: "alemán" };
+const LANG_NAMES = { es: "español", en: "inglés", ar: "árabe", ja: "japonés", fr: "francés", de: "alemán" };
 const langLabel = (code) => LANG_NAMES[code] ?? code;
 
 const TASKS = {
@@ -59,10 +59,10 @@ const TASKS = {
 async function runLocalTask(id, values, ctx, signal) {
   const cfg = loadConfig();
   const task = TASKS[id];
-  ctx.state("Conectando con el servidor local…");
+  ctx.state(t("Conectando con el servidor local…"));
   const h = await LocalAI.health(cfg.baseUrl, cfg.model, cfg.timeoutSec * 1000);
-  if (h.state !== "available") throw new Error(h.message ?? "El servidor local no está disponible.");
-  ctx.state(`Generando con ${h.model}…`);
+  if (h.state !== "available") throw Object.assign(new Error(h.message ?? t("El servidor local no está disponible.")), { state: h.state });
+  ctx.state(t("Generando con {model}…", { model: h.model }));
   await LocalAI.chat({
     baseUrl: cfg.baseUrl,
     model: h.model,

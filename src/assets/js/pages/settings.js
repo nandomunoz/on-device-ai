@@ -4,37 +4,37 @@
   const $ = (id) => document.getElementById(id);
 
   const STATE_LABEL = {
-    available: "Lista",
-    downloadable: "Falta descargar",
-    downloading: "Descargando…",
-    unavailable: "No disponible",
-    missing: "No incluida",
-    error: "Error",
-    timeout: "Sin respuesta",
-    offline: "Sin conexión",
-    "no-model": "Sin modelo",
-    pending: "Comprobando…",
+    available: t("Lista"),
+    downloadable: t("Falta descargar"),
+    downloading: t("Descargando…"),
+    unavailable: t("No disponible"),
+    missing: t("No incluida"),
+    error: t("Error"),
+    timeout: t("Sin respuesta"),
+    offline: t("Sin conexión"),
+    "no-model": t("Sin modelo"),
+    pending: t("Comprobando…"),
   };
 
   // Motivo en palabras sencillas, mostrado bajo cada herramienta.
   const REASON = {
-    available: "Lista para usar.",
-    downloadable: "Hay que descargar su modelo una vez.",
-    downloading: "Descargando su modelo…",
-    unavailable: "Tu equipo no cumple los requisitos.",
-    missing: "Tu navegador todavía no la incluye.",
-    timeout: "El navegador no responde.",
-    error: "Hubo un error al comprobarla.",
-    offline: "No hay conexión con tu programa.",
-    "no-model": "Tu programa no tiene ningún modelo.",
-    pending: "Comprobando…",
+    available: t("Lista para usar."),
+    downloadable: t("Hay que descargar su modelo una vez."),
+    downloading: t("Descargando su modelo…"),
+    unavailable: t("Tu equipo no cumple los requisitos."),
+    missing: t("Tu navegador todavía no la incluye."),
+    timeout: t("El navegador no responde."),
+    error: t("Hubo un error al comprobarla."),
+    offline: t("No hay conexión con tu programa."),
+    "no-model": t("Tu programa no tiene ningún modelo."),
+    pending: t("Comprobando…"),
   };
 
   const READY = (s) => s === "available";
   const FIXABLE = (s) => s === "downloadable" || s === "downloading";
 
   const LANGS = ["en", "es", "ja", "fr", "de"];
-  const langName = (code) => new Intl.DisplayNames(["es"], { type: "language" }).of(code) ?? code;
+  const langName = (code) => new Intl.DisplayNames([I18N.locale], { type: "language" }).of(code) ?? code;
 
   // Crea elementos sin innerHTML.
   function h(tag, attrs = {}, ...children) {
@@ -62,14 +62,14 @@
 
   // Aviso breve "Guardado ✓" al cambiar una preferencia.
   let toastTimer;
-  function toast(text = "Guardado ✓") {
+  function toast(text = t("Guardado ✓")) {
     // El aviso está siempre en la página (vacío = invisible): así los lectores de pantalla lo anuncian.
     // Si no, al pasar de oculto a visible algunos no lo leen.
-    const t = $("toast");
-    t.textContent = "";
-    requestAnimationFrame(() => (t.textContent = text));
+    const toastEl = $("toast");
+    toastEl.textContent = "";
+    requestAnimationFrame(() => (toastEl.textContent = text));
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => (t.textContent = ""), 1600);
+    toastTimer = setTimeout(() => (toastEl.textContent = ""), 1600);
   }
 
   function save(patch, message) {
@@ -119,12 +119,12 @@
 
   function progressBar() {
     const bar = h("progress", { max: "1", value: "0", class: "dl-progress" });
-    const label = h("span", { class: "dl-label" }, "Preparando descarga…");
+    const label = h("span", { class: "dl-label" }, t("Preparando descarga…"));
     return {
       el: h("div", { class: "dl" }, bar, label),
       set(v) {
         bar.value = v;
-        label.textContent = `Descargando: ${Math.round(v * 100)}%`;
+        label.textContent = t("Descargando: {n}%", { n: Math.round(v * 100) });
       },
     };
   }
@@ -152,12 +152,12 @@
         const { state } = results[i];
         let action = badge(state);
         if (!READY(state) && !FIXABLE(state) && state !== "pending") {
-          action = h("button", { type: "button", class: "btn btn-secondary btn-sm why" }, "¿Por qué?");
+          action = h("button", { type: "button", class: "btn btn-secondary btn-sm why" }, t("¿Por qué?"));
           action.addEventListener("click", () => Help.open(Help.forState(state, { tool: displayName(api), message: results[i].message })));
         }
-        if (READY(state)) action = h("a", { class: "btn btn-secondary btn-sm", href: `example.html?api=${api.id}` }, "Abrir");
+        if (READY(state)) action = h("a", { class: "btn btn-secondary btn-sm", href: `example.html?api=${api.id}` }, t("Abrir"));
         else if (FIXABLE(state) && !usesServer()) {
-          action = h("button", { type: "button", class: "btn btn-primary btn-sm" }, "Descargar");
+          action = h("button", { type: "button", class: "btn btn-primary btn-sm" }, t("Descargar"));
           action.addEventListener("click", () => downloadFromRow(api, action));
         }
         return h(
@@ -175,7 +175,7 @@
     btn.disabled = true;
     btn.textContent = "0%";
     const errors = await downloadAll([api], (v) => (btn.textContent = `${Math.round(v * 100)}%`));
-    if (errors.length) toast(`No se pudo descargar: ${errors[0].message}`);
+    if (errors.length) toast(t("No se pudo descargar: {error}", { error: errors[0].message }));
     refresh();
   }
 
@@ -191,12 +191,12 @@
     box.replaceChildren();
     const states = results.map((r) => r.state);
     if (states.includes("pending")) {
-      setStatus("checking", "Comprobando tu IA…", "Un momento, estamos revisando qué herramientas puedes usar.");
+      setStatus("checking", t("Comprobando tu IA…"), t("Un momento, estamos revisando qué herramientas puedes usar."));
       return;
     }
-    const toolsLink = () => h("a", { class: "btn btn-primary btn-lg", href: "./" }, "Ir a las herramientas");
+    const toolsLink = () => h("a", { class: "btn btn-primary btn-lg", href: "./" }, t("Ir a las herramientas"));
     const useServer = () => {
-      const b = h("button", { type: "button", class: "btn btn-primary btn-lg" }, "Usar un programa de mi equipo");
+      const b = h("button", { type: "button", class: "btn btn-primary btn-lg" }, t("Usar un programa de mi equipo"));
       b.addEventListener("click", () => {
         setProvider("server");
         $("h-provider").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -204,7 +204,7 @@
       return b;
     };
     const retry = () => {
-      const b = h("button", { type: "button", class: "btn btn-primary btn-lg" }, "Comprobar otra vez");
+      const b = h("button", { type: "button", class: "btn btn-primary btn-lg" }, t("Comprobar otra vez"));
       b.addEventListener("click", () => testServer());
       return b;
     };
@@ -213,13 +213,13 @@
       const r = results[0];
       const cfg = loadConfig();
       if (r.state === "available") {
-        setStatus("ok", "Todo listo", `Tu programa responde y tiene un modelo. Puedes usar las ${APIS.length} herramientas.`);
+        setStatus("ok", t("Todo listo"), t("Tu programa responde y tiene un modelo. Puedes usar las {n} herramientas.", { n: APIS.length }));
         box.append(toolsLink());
       } else if (r.state === "no-model") {
-        setStatus("warn", "Falta un paso", "Tu programa funciona, pero no tiene ningún modelo. Instala uno; con Ollama, copia este comando en la terminal:");
+        setStatus("warn", t("Falta un paso"), t("Tu programa funciona, pero no tiene ningún modelo. Instala uno; con Ollama, copia este comando en la terminal:"));
         box.append(command("ollama pull llama3.2"), retry());
       } else {
-        setStatus("bad", "No encontramos tu programa", `Ábrelo en tu equipo y pulsa "Comprobar otra vez". Estamos buscando en ${LocalAI.trim(cfg.baseUrl)}.`);
+        setStatus("bad", t("No encontramos tu programa"), t("Ábrelo en tu equipo y pulsa «Comprobar otra vez». Estamos buscando en {url}.", { url: LocalAI.trim(cfg.baseUrl) }));
         box.append(retry());
       }
       return;
@@ -231,37 +231,37 @@
     const blocked = total - ready - fixable.length;
 
     if (ready === total) {
-      setStatus("ok", "Todo listo", `Puedes usar las ${total} herramientas sin conexión y sin enviar nada a internet.`);
+      setStatus("ok", t("Todo listo"), t("Puedes usar las {n} herramientas sin conexión y sin enviar nada a internet.", { n: total }));
       box.append(toolsLink());
     } else if (fixable.length) {
-      const extra = blocked ? ` ${blocked} no ${blocked === 1 ? "está disponible" : "están disponibles"} en este navegador.` : "";
-      setStatus("warn", "Falta un paso", `Descarga los modelos para activar ${fixable.length} herramienta${fixable.length === 1 ? "" : "s"}. Se hace una sola vez; después funcionan sin conexión.${extra}`);
-      const btn = h("button", { type: "button", class: "btn btn-primary btn-lg" }, "Descargar modelos");
+      const extra = blocked ? " " + (blocked === 1 ? t("1 no está disponible en este navegador.") : t("{n} no están disponibles en este navegador.", { n: blocked })) : "";
+      setStatus("warn", t("Falta un paso"), (fixable.length === 1 ? t("Descarga los modelos para activar 1 herramienta. Se hace una sola vez; después funcionan sin conexión.") : t("Descarga los modelos para activar {n} herramientas. Se hace una sola vez; después funcionan sin conexión.", { n: fixable.length })) + extra);
+      const btn = h("button", { type: "button", class: "btn btn-primary btn-lg" }, t("Descargar modelos"));
       const bar = progressBar();
       btn.addEventListener("click", async () => {
         btn.replaceWith(bar.el);
         const errors = await downloadAll(fixable, bar.set);
-        if (errors.length) toast(`Algunas descargas fallaron: ${errors[0].message}`);
+        if (errors.length) toast(t("Algunas descargas fallaron: {error}", { error: errors[0].message }));
         refresh();
       });
       box.append(btn);
     } else if (ready) {
-      setStatus("warn", "Casi todo listo", `Puedes usar ${ready} de ${total} herramientas. Las demás no están en este navegador; con un programa de tu equipo tendrías todas.`);
+      setStatus("warn", t("Casi todo listo"), t("Puedes usar {ready} de {total} herramientas. Las demás no están en este navegador; con un programa de tu equipo tendrías todas.", { ready, total }));
       box.append(toolsLink());
     } else {
-      setStatus("bad", "Tu IA aún no funciona", "Este navegador no incluye IA integrada o no responde. Puedes usar un programa gratuito en tu equipo y funcionará en cualquier navegador.");
+      setStatus("bad", t("Tu IA aún no funciona"), t("Este navegador no incluye IA integrada o no responde. Puedes usar un programa gratuito en tu equipo y funcionará en cualquier navegador."));
       box.append(useServer());
     }
   }
 
   function command(text) {
-    const copy = h("button", { type: "button", class: "btn btn-secondary btn-sm" }, "Copiar");
+    const copy = h("button", { type: "button", class: "btn btn-secondary btn-sm" }, t("Copiar"));
     copy.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(text);
-        copy.textContent = "Copiado ✓";
+        copy.textContent = t("Copiado ✓");
       } catch {
-        copy.textContent = "Selecciónalo y cópialo";
+        copy.textContent = t("Selecciónalo y cópialo");
       }
     });
     return h("div", { class: "cmd" }, h("code", {}, text), copy);
@@ -281,8 +281,8 @@
   function setupProvider() {
     const env = BrowserAI.detect();
     $("browser-detected").textContent = env.adapter
-      ? `Detectado: ${env.browser} con ${env.model}.`
-      : `${env.browser} todavía no la incluye.`;
+      ? t("Detectado: {browser} con {model}.", { browser: env.browser, model: env.model })
+      : t("{browser} todavía no la incluye.", { browser: env.browser });
 
     for (const r of document.querySelectorAll('input[name="provider"]')) {
       r.addEventListener("change", () => r.checked && setProvider(r.value));
@@ -326,15 +326,15 @@
     const cfg = loadConfig();
     const msg = $("server-msg");
     msg.className = "server-msg";
-    msg.textContent = "Buscando tu programa…";
+    msg.textContent = t("Buscando tu programa…");
     const r = await LocalAI.health(cfg.baseUrl, "", timeoutMs());
     const select = $("model");
-    select.replaceChildren(h("option", { value: "" }, "El primero disponible"), ...r.models.map((m) => h("option", { value: m }, m)));
+    select.replaceChildren(h("option", { value: "" }, t("El primero disponible")), ...r.models.map((m) => h("option", { value: m }, m)));
     select.value = r.models.includes(cfg.model) ? cfg.model : "";
     select.disabled = !r.models.length;
     if (r.state === "available" || r.state === "no-model") {
       msg.className = "server-msg ok";
-      msg.textContent = `✓ Conectado. ${r.models.length} modelo${r.models.length === 1 ? "" : "s"} instalado${r.models.length === 1 ? "" : "s"}.`;
+      msg.textContent = r.models.length === 1 ? t("✓ Conectado. 1 modelo instalado.") : t("✓ Conectado. {n} modelos instalados.", { n: r.models.length });
     } else {
       msg.className = "server-msg bad";
       msg.textContent = `✕ ${r.message}`;
@@ -357,8 +357,8 @@
             "li",
             { class: "model-item" },
             h("strong", {}, m.name),
-            h("span", { class: "muted small" }, [fmtBytes(m.size), d.parameter_size && `${d.parameter_size} parámetros`, d.quantization_level].filter(Boolean).join(" · ")),
-            run ? h("span", { class: "badge available" }, `En uso · ${fmtBytes(run.size_vram || run.size)} de memoria`) : null,
+            h("span", { class: "muted small" }, [fmtBytes(m.size), d.parameter_size && t("{n} parámetros", { n: d.parameter_size }), d.quantization_level].filter(Boolean).join(" · ")),
+            run ? h("span", { class: "badge available" }, t("En uso · {size} de memoria", { size: fmtBytes(run.size_vram || run.size) })) : null,
           );
         })
       : health.models.map((name) => h("li", { class: "model-item" }, h("strong", {}, name)));
@@ -378,7 +378,7 @@
 
     // Desplegables de idioma del traductor
     const langOptions = () =>
-      [...TRANSLATION_LANGS].sort((x, y) => languageNames(x)[0].localeCompare(languageNames(y)[0], "es")).map((c) => h("option", { value: c }, languageNames(c)[0]));
+      [...TRANSLATION_LANGS].sort((x, y) => languageNames(x)[0].localeCompare(languageNames(y)[0], I18N.locale)).map((c) => h("option", { value: c }, languageNames(c)[0]));
     for (const sel of document.querySelectorAll("select[data-lang-select]")) sel.append(...langOptions());
 
     for (const group of document.querySelectorAll("div[data-pref]")) {
@@ -428,14 +428,14 @@
       installedBox.replaceChildren(
         ...(done.length
           ? done.map((c) => h("li", { class: "lang-chip", title: languageNames(c)[1] }, h("span", { "aria-hidden": "true" }, "✓"), languageNames(c)[0]))
-          : [h("li", { class: "muted small" }, "Todavía no hay idiomas descargados.")]),
+          : [h("li", { class: "muted small" }, t("Todavía no hay idiomas descargados."))]),
       );
     }
 
     function renderButton() {
       const n = selected.size;
       button.disabled = n === 0;
-      button.textContent = n === 0 ? "Elige uno o más idiomas" : `Descargar ${n} idioma${n === 1 ? "" : "s"}`;
+      button.textContent = n === 0 ? t("Elige uno o más idiomas") : n === 1 ? t("Descargar 1 idioma") : t("Descargar {n} idiomas", { n });
     }
 
     const matches = (li) => {
@@ -448,9 +448,9 @@
       const [local, native] = languageNames(code);
       const id = `lang-${code}`;
       let end;
-      if (r.state === "available") end = h("span", { class: "badge available" }, "Descargado ✓");
-      else if (r.state === "pending") end = h("span", { class: "badge pending" }, "Comprobando…");
-      else if (!FIXABLE(r.state)) end = h("span", { class: "badge unavailable" }, "No disponible");
+      if (r.state === "available") end = h("span", { class: "badge available" }, t("Descargado ✓"));
+      else if (r.state === "pending") end = h("span", { class: "badge pending" }, t("Comprobando…"));
+      else if (!FIXABLE(r.state)) end = h("span", { class: "badge unavailable" }, t("No disponible"));
       const box = FIXABLE(r.state) ? h("input", { type: "checkbox", id, class: "lang-check" }) : null;
       if (box) {
         box.checked = selected.has(code);
@@ -485,16 +485,16 @@
       button.disabled = true;
       bar.hidden = false;
       bar.value = 0;
-      button.textContent = "Descargando…";
+      button.textContent = t("Descargando…");
       const errors = await downloadAll(codes.map((c) => ({ id: c, global: "Translator", args: [pairFor(c)] })), (v) => {
         bar.value = v;
-        button.textContent = `Descargando: ${Math.round(v * 100)}%`;
+        button.textContent = t("Descargando: {n}%", { n: Math.round(v * 100) });
       });
       bar.hidden = true;
       selected.clear();
       await Promise.all(codes.map(check));
       const ok = codes.filter((c) => rows.get(c).state === "available").length;
-      toast(errors.length ? `${ok} de ${codes.length} idiomas descargados` : `${ok} idioma${ok === 1 ? "" : "s"} descargado${ok === 1 ? "" : "s"} ✓`);
+      toast(errors.length ? t("{ok} de {total} idiomas descargados", { ok, total: codes.length }) : ok === 1 ? t("1 idioma descargado ✓") : t("{n} idiomas descargados ✓", { n: ok }));
     });
 
     search.addEventListener("input", () => {
@@ -510,21 +510,21 @@
       renderButton();
       const packs = document.querySelector(".lang-packs");
       if (usesServer()) {
-        $("lang-note").textContent = "Con tu programa de IA puedes traducir a cualquier idioma: no hace falta descargar nada.";
+        $("lang-note").textContent = t("Con tu programa de IA puedes traducir a cualquier idioma: no hace falta descargar nada.");
         installedBox.hidden = true;
         $("lang-more").closest(".pref-item").hidden = true;
         return;
       }
       packs.hidden = false;
       $("lang-more").closest(".pref-item").hidden = false;
-      $("lang-note").textContent = "Cada idioma se descarga una vez, ocupa poco y después funciona sin internet.";
+      $("lang-note").textContent = t("Cada idioma se descarga una vez, ocupa poco y después funciona sin internet.");
       installedBox.hidden = $("lang-more").hidden = false;
       if (!BrowserAI.get("Translator")) {
-        installedBox.replaceChildren(h("li", { class: "muted small" }, "Tu navegador todavía no incluye el traductor."));
+        installedBox.replaceChildren(h("li", { class: "muted small" }, t("Tu navegador todavía no incluye el traductor.")));
         $("lang-more").closest(".pref-item").hidden = true;
         return;
       }
-      const sorted = [...TRANSLATION_LANGS].sort((x, y) => languageNames(x)[0].localeCompare(languageNames(y)[0], "es"));
+      const sorted = [...TRANSLATION_LANGS].sort((x, y) => languageNames(x)[0].localeCompare(languageNames(y)[0], I18N.locale));
       for (const code of sorted) {
         rows.set(code, { state: "pending", el: null });
         renderRow(code);
@@ -552,8 +552,8 @@
     topk.value = String(cfg.topK);
     const sync = () => {
       temp.disabled = topk.disabled = !custom.checked;
-      $("temp-val").textContent = custom.checked ? temp.value : "automática";
-      $("topk-val").textContent = custom.checked ? topk.value : "automática";
+      $("temp-val").textContent = custom.checked ? temp.value : t("automática");
+      $("topk-val").textContent = custom.checked ? topk.value : t("automática");
     };
     custom.addEventListener("change", () => (sync(), save({ customSampling: custom.checked })));
     temp.addEventListener("change", () => save({ temperature: Number(temp.value) }));
@@ -587,16 +587,16 @@
     const row = (k, v) => dl.append(h("dt", {}, k), h("dd", {}, v));
     try {
       const { usage } = await navigator.storage.estimate();
-      row("Datos de esta web", fmtBytes(usage));
+      row(t("Datos de esta web"), fmtBytes(usage));
     } catch {
-      row("Datos de esta web", "No disponible");
+      row(t("Datos de esta web"), t("No disponible"));
     }
-    row("Copia para usar sin conexión", fmtBytes(await cacheBytes()));
+    row(t("Copia para usar sin conexión"), fmtBytes(await cacheBytes()));
     try {
-      row("Protegidos contra borrado", (await navigator.storage.persisted()) ? "Sí" : "No");
+      row(t("Protegidos contra borrado"), (await navigator.storage.persisted()) ? t("Sí") : t("No"));
     } catch {}
-    row("App instalada", matchMedia("(display-mode: standalone)").matches ? "Sí" : "No, se usa en una pestaña");
-    row("Modelos de IA", "Los guarda el navegador; esta web no puede ver cuánto ocupan.");
+    row(t("App instalada"), matchMedia("(display-mode: standalone)").matches ? t("Sí") : t("No, se usa en una pestaña"));
+    row(t("Modelos de IA"), t("Los guarda el navegador; esta web no puede ver cuánto ocupan."));
   }
 
   // "Tu equipo": cada dato con lo que necesita la IA. ✓ cumple, ✕ no cumple,
@@ -609,36 +609,36 @@
     const add = (state, label, value, need) => rows.push({ state, label, value, need });
 
     $("env-note").textContent = server
-      ? "Lo que necesita tu programa de IA para ir con soltura."
-      : "Lo que pide la IA del navegador. Lo que el navegador no puede medir lo marcamos con ⓘ para que lo compruebes tú.";
+      ? t("Lo que necesita tu programa de IA para ir con soltura.")
+      : t("Lo que pide la IA del navegador. Lo que el navegador no puede medir lo marcamos con ⓘ para que lo compruebes tú.");
 
-    if (server) add("ok", "Navegador", env.browser, "Cualquier navegador moderno sirve.");
-    else if (env.adapter) add("ok", "Navegador", `${env.browser} con ${env.model}`, `${env.available.length} de 6 herramientas incluidas.`);
-    else add("bad", "Navegador", env.browser, "Hace falta Chrome o Edge en un ordenador.");
+    if (server) add("ok", t("Navegador"), env.browser, t("Cualquier navegador moderno sirve."));
+    else if (env.adapter) add("ok", t("Navegador"), t("{browser} con {model}", { browser: env.browser, model: env.model }), t("{n} de 6 herramientas incluidas.", { n: env.available.length }));
+    else add("bad", t("Navegador"), env.browser, t("Hace falta Chrome o Edge en un ordenador."));
 
     const platform = navigator.userAgentData?.platform ?? navigator.platform ?? "";
-    if (/Android|iPhone|iPad|iOS/i.test(platform) || env.mobile) add(server ? "info" : "bad", "Sistema", platform || "Móvil", server ? "Tu programa debe estar en un ordenador de tu red." : "En el móvil todavía no hay IA integrada.");
-    else add(/Mac/i.test(platform) && !server ? "info" : "ok", "Sistema", platform || "Desconocido", server ? "Windows, macOS o Linux." : /Mac/i.test(platform) ? "Necesitas macOS 13 o más reciente." : "Windows 10/11, macOS 13+ o Linux.");
+    if (/Android|iPhone|iPad|iOS/i.test(platform) || env.mobile) add(server ? "info" : "bad", t("Sistema"), platform || t("Móvil"), server ? t("Tu programa debe estar en un ordenador de tu red.") : t("En el móvil todavía no hay IA integrada."));
+    else add(/Mac/i.test(platform) && !server ? "info" : "ok", t("Sistema"), platform || t("Desconocido"), server ? t("Windows, macOS o Linux.") : /Mac/i.test(platform) ? t("Necesitas macOS 13 o más reciente.") : t("Windows 10/11, macOS 13+ o Linux."));
 
     const cores = navigator.hardwareConcurrency;
-    add(cores >= 4 ? "ok" : "info", "Procesador", cores ? `${cores} núcleos` : "Desconocido", "Mejor con 4 núcleos o más.");
+    add(cores >= 4 ? "ok" : "info", t("Procesador"), cores ? t("{n} núcleos", { n: cores }) : t("Desconocido"), t("Mejor con 4 núcleos o más."));
 
     const mem = navigator.deviceMemory;
-    add("info", "Memoria", mem ? `${mem} GB o más` : "El navegador no lo dice", server ? "Unos 4 GB libres para un modelo pequeño, 8 GB para uno mediano." : "16 GB si no tienes tarjeta gráfica potente.");
+    add("info", t("Memoria"), mem ? t("{n} GB o más", { n: mem }) : t("El navegador no lo dice"), server ? t("Unos 4 GB libres para un modelo pequeño, 8 GB para uno mediano.") : t("16 GB si no tienes tarjeta gráfica potente."));
 
-    let gpu = "El navegador no lo dice";
+    let gpu = t("El navegador no lo dice");
     try {
       const adapter = await navigator.gpu?.requestAdapter();
       const info = adapter?.info ?? (await adapter?.requestAdapterInfo?.());
-      gpu = [info?.vendor, info?.description || info?.architecture].filter(Boolean).join(" ") || (adapter ? "Detectada" : "No detectada");
+      gpu = [info?.vendor, info?.description || info?.architecture].filter(Boolean).join(" ") || (adapter ? t("Detectada") : t("No detectada"));
     } catch {}
-    add("info", "Tarjeta gráfica", gpu, "Más de 4 GB de memoria gráfica (si no, usa la memoria normal).");
+    add("info", t("Tarjeta gráfica"), gpu, t("Más de 4 GB de memoria gráfica (si no, usa la memoria normal)."));
 
-    if (!server) add("info", "Espacio libre", "El navegador no lo dice", "Unos 22 GB libres en el disco.");
-    add(navigator.onLine ? "ok" : "info", "Internet", navigator.onLine ? "Conectado" : "Sin conexión", "Solo para descargar los modelos la primera vez.");
+    if (!server) add("info", t("Espacio libre"), t("El navegador no lo dice"), t("Unos 22 GB libres en el disco."));
+    add(navigator.onLine ? "ok" : "info", t("Internet"), navigator.onLine ? t("Conectado") : t("Sin conexión"), t("Solo para descargar los modelos la primera vez."));
 
     const ICON = { ok: "check-circle", bad: "x-circle", info: "info" };
-    const STATE = { ok: "Cumple", bad: "No cumple", info: "Compruébalo tú" };
+    const STATE = { ok: t("Cumple"), bad: t("No cumple"), info: t("Compruébalo tú") };
     ul.replaceChildren(
       ...rows.map((r) =>
         h("li", { class: `req req-${r.state}` },
@@ -656,20 +656,20 @@
     const msg = $("storage-msg");
     $("clear-cache").addEventListener("click", async () => {
       for (const k of await caches.keys()) await caches.delete(k);
-      msg.textContent = "Caché borrada. Se volverá a crear al navegar.";
+      msg.textContent = t("Caché borrada. Se volverá a crear al navegar.");
       renderStorage();
     });
     $("persist").addEventListener("click", async () => {
       try {
-        msg.textContent = (await navigator.storage.persist()) ? "Listo: el navegador no borrará estos datos." : "El navegador no lo permitió (suele concederlo al instalar la app).";
+        msg.textContent = (await navigator.storage.persist()) ? t("Listo: el navegador no borrará estos datos.") : t("El navegador no lo permitió (suele concederlo al instalar la app).");
       } catch {
-        msg.textContent = "No se pudo solicitar.";
+        msg.textContent = t("No se pudo solicitar.");
       }
       renderStorage();
     });
     $("reset").addEventListener("click", () => {
       resetConfig();
-      toast("Preferencias restablecidas ✓");
+      toast(t("Preferencias restablecidas ✓"));
       setTimeout(() => location.reload(), 600);
     });
   }
@@ -680,13 +680,16 @@
     const note = $("history-note");
     const btn = $("clear-history");
     const msg = $("history-msg");
-    const label = "Borrar historial";
+    const label = t("Borrar historial");
+    const confirmMsg = t("Se borrarán todas las respuestas guardadas. No se puede deshacer.");
     let timer;
     const render = async () => {
       const n = await AnswerHistory.count();
-      note.textContent = n
-        ? `Tienes ${n} respuesta${n === 1 ? "" : "s"} guardada${n === 1 ? "" : "s"}. Se ven al final de cada herramienta y nunca salen de tu equipo.`
-        : "Todavía no hay respuestas guardadas. Se verán al final de cada herramienta y nunca saldrán de tu equipo.";
+      note.textContent = n === 1
+        ? t("Tienes 1 respuesta guardada. Se ven al final de cada herramienta y nunca salen de tu equipo.")
+        : n
+          ? t("Tienes {n} respuestas guardadas. Se ven al final de cada herramienta y nunca salen de tu equipo.", { n })
+          : t("Todavía no hay respuestas guardadas. Se verán al final de cada herramienta y nunca saldrán de tu equipo.");
       btn.disabled = n === 0;
     };
     check.checked = AnswerHistory.enabled();
@@ -694,23 +697,23 @@
     btn.addEventListener("click", async () => {
       if (btn.dataset.confirm !== "1") {
         btn.dataset.confirm = "1";
-        btn.textContent = "¿Seguro? Pulsa otra vez";
-        msg.textContent = "Se borrarán todas las respuestas guardadas. No se puede deshacer.";
+        btn.textContent = t("¿Seguro? Pulsa otra vez");
+        msg.textContent = confirmMsg;
         timer = setTimeout(reset, 4000);
         return;
       }
       clearTimeout(timer);
       await AnswerHistory.clear();
       reset();
-      msg.textContent = "Historial borrado.";
-      toast("Historial borrado ✓");
+      msg.textContent = t("Historial borrado.");
+      toast(t("Historial borrado ✓"));
       render();
       renderStorage();
     });
     function reset() {
       btn.dataset.confirm = "";
       btn.textContent = label;
-      if (msg.textContent.startsWith("Se borrarán")) msg.textContent = "";
+      if (msg.textContent === confirmMsg) msg.textContent = "";
     }
     render();
   }

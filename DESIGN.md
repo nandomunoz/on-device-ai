@@ -115,8 +115,8 @@ Borde `--border-strong`, radio de 4 px, relleno de 0.7rem × 0.85rem, texto de 1
 - Con movimiento reducido, el brillo se queda quieto.
 
 
-- **Ordenador (desde 720 px):** barra azul marino fija con el logo a la izquierda y, centrados, **Herramientas ▾** (desplegable con las 8, cada una con su icono), y **Ayuda**. A la derecha, el botón **Configuración** y el conmutador de claro/oscuro. La página actual va subrayada en azul claro.
-- **Móvil:** arriba solo el logo y el conmutador. Abajo, barra fija con **Inicio · Herramientas · Ayuda · Ajustes**, con icono y texto. "Herramientas" abre la lista en una ventana que sube desde abajo.
+- **Ordenador (desde 720 px):** barra azul marino fija con el logo a la izquierda y, centrados, **Herramientas ▾** (desplegable con las 8, cada una con su icono), **Ayuda** y **Configuración**, todos como enlaces (Configuración es un sitio, no una acción). A la derecha, tres controles de solo icono, sin borde ni relleno: **Instalar** (solo si el navegador permite instalar la web), **idioma** (globo + código: EN · ES · AR, abre la lista con los nombres completos) y **apariencia** (un botón: sol → luna → contraste alto). La cabecera no lleva botones rellenos: el único botón destacado es el azul de cada página. La página actual va subrayada en azul claro.
+- **Móvil:** arriba el logo y los mismos controles de icono. Abajo, barra fija con **Inicio · Herramientas · Ayuda · Ajustes**, con icono y texto. "Herramientas" abre la lista en una ventana que sube desde abajo.
 - La página actual se marca con `aria-current="page"` (lo pone `nav.js`).
 
 ## Movimiento

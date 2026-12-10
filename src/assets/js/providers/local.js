@@ -10,22 +10,22 @@ const LocalAI = (() => {
     try {
       new URL(url);
     } catch {
-      return { state: "error", message: `La URL "${baseUrl}" no es válida.`, models: [] };
+      return { state: "error", message: t("La URL «{url}» no es válida.", { url: baseUrl }), models: [] };
     }
     try {
       const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
-      if (!res.ok) return { state: "error", message: `El servidor respondió HTTP ${res.status}.`, models: [] };
+      if (!res.ok) return { state: "error", message: t("El servidor respondió HTTP {status}.", { status: res.status }), models: [] };
       const json = await res.json();
       const models = (json.data ?? json.models ?? []).map((m) => m.id ?? m.name ?? m.model).filter(Boolean);
-      if (!models.length) return { state: "no-model", message: "El servidor responde, pero no tiene ningún modelo instalado.", models };
-      if (model && !models.includes(model)) return { state: "no-model", message: `El modelo "${model}" no está instalado en el servidor.`, models };
+      if (!models.length) return { state: "no-model", message: t("El servidor responde, pero no tiene ningún modelo instalado."), models };
+      if (model && !models.includes(model)) return { state: "no-model", message: t("El modelo «{model}» no está instalado en el servidor.", { model }), models };
       return { state: "available", models, model: model || models[0] };
     } catch (e) {
       if (e.name === "TimeoutError" || e.name === "AbortError") {
-        return { state: "timeout", message: `El servidor no respondió en ${timeoutMs / 1000} segundos.`, models: [] };
+        return { state: "timeout", message: t("El servidor no respondió en {n} segundos.", { n: timeoutMs / 1000 }), models: [] };
       }
       if (e.name === "TypeError") {
-        return { state: "offline", message: `No se pudo conectar con ${trim(baseUrl)}. El servidor está apagado, la URL es incorrecta o bloquea este origen (CORS).`, models: [] };
+        return { state: "offline", message: t("No se pudo conectar con {url}. El servidor está apagado, la URL es incorrecta o bloquea este origen (CORS).", { url: trim(baseUrl) }), models: [] };
       }
       return { state: "error", message: `${e.name}: ${e.message}`, models: [] };
     }
