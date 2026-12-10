@@ -1,0 +1,30 @@
+{
+  "name": "on-device-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Herramientas de IA que funcionan dentro del navegador, en el propio dispositivo. PWA sin dependencias.",
+  "scripts": {
+    "start": "python3 -m http.server 8000 --directory src",
+    "check": "find src -name '*.js' -exec node --check {} \\;",
+    "vendor": "cp node_modules/markdown-it/dist/browser/markdown-it.umd.min.js src/assets/vendor/markdown-it.min.js && cp node_modules/markdown-it/LICENSE src/assets/vendor/markdown-it.LICENSE.txt"
+  },
+  "keywords": [
+    "chrome",
+    "built-in-ai",
+    "gemini-nano",
+    "pwa",
+    "web-components"
+  ],
+  "license": "ISC",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "^11.0.8",
+      "onFail": "download"
+    }
+  },
+  "type": "module",
+  "devDependencies": {
+    "markdown-it": "^15.0.3"
+  }
+}
