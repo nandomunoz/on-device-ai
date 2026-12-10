@@ -1,67 +1,89 @@
+<div align="center">
+
 # On-Device AI
 
-> Guía de diseño y normas para contribuir: [AGENTS.md](AGENTS.md).
+**Ocho herramientas de IA que funcionan dentro de tu navegador, con el modelo que ya trae Chrome o con Ollama en tu equipo. Ningún texto sale de tu ordenador.**
 
-Herramientas de IA que funcionan **dentro del navegador**: preguntar, resumir, escribir, mejorar textos, traducir y detectar idioma. La interfaz está en inglés (por defecto), español y árabe (de derecha a izquierda); cómo traducir textos nuevos, en [AGENTS.md](AGENTS.md). Es una PWA en HTML, CSS y JavaScript puros, una sola librería copiada en el proyecto (markdown-it, para dar formato a las respuestas) y sin paso de build, lista para publicarse en GitHub Pages.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/cover-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/cover-light.png">
+  <img alt="Portada de On-Device AI: el titular «Tu IA 100% local: algo lenta, de momento, pero segura», el aviso «De 8 herramientas: 4 solo necesitan descargar su modelo», los filtros Todas, Escribir, Entender e Idiomas, y las tarjetas Preguntar a la IA, Resumir texto y Escribir texto con su estado." src="assets/cover-light.png" width="900">
+</picture>
 
-## Proveedores
+[Abrir la app](https://nandomunoz.com/on-device-ai/) · [Qué es](#qué-es) · [Uso](#uso) · [Instalación](#instalación) · [Cómo funciona](#cómo-funciona) · [Límites](#límites) · [Créditos](#créditos) · [Licencia](#licencia)
 
-- **IA integrada en el navegador (por defecto).** `providers/browser.js` detecta qué API ofrece el navegador y la adapta a una interfaz común: la API estándar (`LanguageModel`, `Summarizer`, `Translator`…; hoy Chrome y Edge de escritorio) o la antigua `window.ai` de Chrome. Para soportar otro navegador basta con añadir un adaptador.
-- **Servidor local (alternativa).** Cualquier servidor compatible con la API de OpenAI (`/v1/models` y `/v1/chat/completions`): Ollama (`http://localhost:11434/v1`), LM Studio (`http://localhost:1234/v1`) o llama.cpp (`http://localhost:8080/v1`). Funciona en cualquier navegador.
-  - Inicio rápido con Ollama: `ollama pull llama3.2` y abre la app.
-  - Si publicas la app fuera de localhost (por ejemplo en GitHub Pages), permite ese origen en tu servidor: en Ollama, `OLLAMA_ORIGINS=https://<usuario>.github.io ollama serve`.
+[![Publicar en GitHub Pages](https://github.com/nandomunoz/on-device-ai/actions/workflows/pages.yml/badge.svg)](https://github.com/nandomunoz/on-device-ai/actions/workflows/pages.yml)
+[![Licencia](https://img.shields.io/github/license/nandomunoz/on-device-ai)](LICENSE)
+[![Último commit](https://img.shields.io/github/last-commit/nandomunoz/on-device-ai)](https://github.com/nandomunoz/on-device-ai/commits)
+[![Issues](https://img.shields.io/github/issues/nandomunoz/on-device-ai)](https://github.com/nandomunoz/on-device-ai/issues)
+
+</div>
+
+## Qué es
+
+On-Device AI reúne ocho herramientas: preguntar, resumir, escribir, mejorar un texto, traducir, detectar el idioma, tapar datos personales antes de pegarlos en otra IA y describir una foto. Usan la IA que Chrome y Edge de escritorio ya llevan dentro, a través de las APIs `LanguageModel`, `Summarizer`, `Writer`, `Translator` y compañía. Si tu navegador no la tiene, usan un programa de IA en tu ordenador: Ollama, LM Studio o llama.cpp.
+
+Está pensada para alguien que no sabe qué es un modelo ni una API. Por eso los errores dicen qué hacer en lugar de mostrar el nombre de una excepción, y lo técnico va plegado. Es más lenta que una IA en la nube, y la portada lo dice tal cual: es el precio de que tus textos no viajen a ningún servidor.
+
+La interfaz está en inglés (por defecto), español y árabe, de derecha a izquierda.
 
 ## Uso
 
-```sh
-pnpm start   # sirve src/ en http://localhost:8000
-pnpm check   # comprueba la sintaxis de todos los .js
+Abre <https://nandomunoz.com/on-device-ai/> en Chrome o Edge de escritorio. La portada comprueba qué herramientas puedes usar y marca cada una: lista, «Falta descargar» o «No incluida», con un enlace a cómo activarla. La primera descarga del modelo tarda unos minutos, y Chrome solo la hace si tienes unos 22 GB libres en el disco. Después funciona sin conexión.
+
+Con Firefox, Safari o cualquier navegador sin IA integrada, usa Ollama. Como la app publicada vive en otro origen, Ollama tiene que permitirlo:
+
+```bash
+ollama pull llama3.2
+OLLAMA_ORIGINS=https://nandomunoz.com ollama serve
 ```
 
-La IA integrada necesita un navegador que la incluya (hoy Chrome o Edge de escritorio; [requisitos de Chrome](https://developer.chrome.com/docs/ai/prompt-api)). Con el servidor local sirve cualquier navegador moderno.
+Luego, en Configuración → «¿Dónde funciona tu IA?», elige «En un programa de tu equipo». En Chrome y Edge, el botón de descarga de la cabecera la instala como app.
 
-## Publicar en GitHub Pages
+Las dudas y los errores van a [Issues](https://github.com/nandomunoz/on-device-ai/issues).
 
-1. Sube el repositorio a GitHub.
-2. En **Settings → Pages**, elige **Source: GitHub Actions**.
-3. Cada push a `main` publica `src/` con el workflow `.github/workflows/pages.yml` (usa solo las acciones oficiales de GitHub). La app queda en `https://<usuario>.github.io/<repositorio>/`.
+## Instalación
 
-Todas las rutas son relativas, así que funciona tanto en la raíz de un dominio como en el subdirectorio `/<repositorio>/`. `src/404.html` es la página de error.
+No hay dependencias que instalar ni paso de build. Basta un servidor estático apuntando a `src/`:
 
-## Estructura
-
-```
-src/                           raíz web (la publica GitHub Pages)
-├── index.html                 portada: las herramientas y si puedes usarlas
-├── example.html               una herramienta (?api=summarizer…)
-├── settings.html              configuración, modelos y almacenamiento
-├── ayuda.html                 ayuda: preguntas frecuentes con buscador
-├── 404.html                   página de error de GitHub Pages
-├── manifest.webmanifest       manifiesto PWA
-├── sw.js                      service worker (network-first + caché offline)
-├── robots.txt
-├── .nojekyll
-└── assets/
-    ├── css/style.css          estilos
-    ├── icons/                 iconos de la app
-    └── js/
-        ├── i18n.js            idioma de la interfaz (inglés, español, árabe): t(), data-i18n
-        ├── i18n/              traducciones: en.js y ar.js (la clave es el texto español)
-        ├── components.js      web components: cabecera, barra inferior, pie, idioma, apariencia, instalar
-        ├── apis.js            lista de tareas, checkTask() y checkAvailability()
-        ├── config.js          preferencias en localStorage
-        ├── help.js            catálogo de problemas y cómo mostrarlos
-        ├── faq.js             preguntas de la página de ayuda
-        ├── nav.js             marca la pestaña activa
-        ├── tasks.js           prompts de cada tarea para el servidor local
-        ├── providers/
-        │   ├── browser.js     adaptador de la IA integrada del navegador
-        │   └── local.js       cliente OpenAI-compatible (fetch + streaming SSE)
-        └── pages/             un script por página (index, example, settings, ayuda)
+```bash
+git clone https://github.com/nandomunoz/on-device-ai.git
+cd on-device-ai
+pnpm start    # python3 -m http.server 8000 --directory src
+pnpm check    # node --check sobre cada .js de src/
 ```
 
-## Notas
+`pnpm start` solo envuelve el servidor de Python 3, así que `python3 -m http.server 8000 --directory src` hace lo mismo sin pnpm. `pnpm install` solo hace falta para `pnpm vendor`, que vuelve a copiar markdown-it desde `node_modules`.
 
-- `sw.js` y `manifest.webmanifest` deben estar en la raíz de `src/` para que el service worker controle todo el sitio.
-- Si añades archivos, agrégalos a `SHELL` en `sw.js` y sube la versión de `CACHE`.
-- Los scripts son clásicos (no módulos) y comparten globales. En `<head>` van `theme.js`, `i18n.js`, `i18n/*.js` y `components.js`; al final del `<body>`, `apis.js`, `config.js`, `providers/*.js` y `tasks.js` antes que los demás.
+Cada push a `main` publica `src/` en GitHub Pages con [`.github/workflows/pages.yml`](.github/workflows/pages.yml). Antes hay que elegir Settings → Pages → Source: GitHub Actions. Todas las rutas son relativas, así que funciona en la raíz de un dominio y en `/<repositorio>/`.
+
+## Cómo funciona
+
+HTML, CSS y JavaScript estándar, con scripts clásicos que comparten globales. Lo único de terceros es markdown-it, copiado en `src/assets/vendor/` para dar formato a las respuestas, con `html: false` para que el texto de la IA no pueda meter código en la página.
+
+- `providers/browser.js` adapta la API estándar o la antigua `window.ai` de Chrome a una interfaz común. Soportar otro navegador es añadir un adaptador.
+- `providers/local.js` habla con cualquier servidor compatible con OpenAI (`/v1/models` y `/v1/chat/completions`, con streaming).
+- La única petición de red que hace la app, aparte de sus propios archivos, es a ese programa local, y solo si lo configuras.
+- El historial de respuestas se guarda en IndexedDB, hasta 50 por herramienta, y nunca sale del dispositivo.
+- La cabecera, el pie, el selector de idioma, el botón de apariencia y el de instalar son web components sin Shadow DOM, en `components.js`.
+- Los textos se escriben en español en el código y ese texto es la clave de traducción: `t("Resumir")` devuelve «Summarize» o «لخّص». Las traducciones están en `src/assets/js/i18n/`.
+- El service worker sirve primero la copia guardada en la web publicada, y siempre la red en `localhost`.
+
+Las normas de lenguaje, accesibilidad y código están en [AGENTS.md](AGENTS.md); el aspecto visual, en [DESIGN.md](DESIGN.md).
+
+## Límites
+
+- La IA integrada solo existe hoy en Chrome y Edge de escritorio. En el móvil no hay, ni en Android ni en iPhone.
+- No todas las herramientas vienen en todas las versiones de Chrome. La portada lo marca, pero no lo puede arreglar.
+- Con la IA del navegador, responder en árabe puede no estar disponible todavía. Con Ollama, sí.
+- Las traducciones al árabe las hizo una IA y las revisó otra. Ninguna persona que hable árabe las ha leído aún.
+
+## Créditos
+
+Hecho por [Nando Muñoz](https://nandomunoz.com/). El diseño sigue las reglas del sistema de diseño [LUZ](https://luzds.com/) (un botón principal por pantalla, radios de 4 px, colores por variables), con CSS propio. [markdown-it](https://github.com/markdown-it/markdown-it) 15.0.3 es de Vitaly Puzrin y Alex Kocharin.
+
+## Licencia
+
+MIT. Ver [LICENSE](LICENSE). markdown-it, en `src/assets/vendor/`, también es MIT: ver [`markdown-it.LICENSE.txt`](src/assets/vendor/markdown-it.LICENSE.txt).
+
+Este README lo redactó un asistente de IA (luz-readme).
