@@ -50,6 +50,15 @@ const APIS = [
     args: [{ expectedInputs: [{ type: "text" }, { type: "image" }], expectedOutputs: [{ type: "text" }] }],
   },
   {
+    id: "transcriber", label: t("Transcribir audio"), action: t("Transcribir"),
+    desc: t("Graba tu voz o sube un audio y te lo pasa a texto."),
+    cats: ["understand", "language"], color: "#be185d", icon: "M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z M19 11a7 7 0 0 1-14 0 M12 18v3",
+    name: "Prompt API con audio", doc: "https://developer.chrome.com/docs/ai/prompt-api", global: "LanguageModel",
+    // Se pregunta al navegador si admite audio: si no, la herramienta sale desactivada con "Cómo activarla".
+    args: [{ expectedInputs: [{ type: "text", languages: ["es", "en"] }, { type: "audio" }], expectedOutputs: [{ type: "text", languages: ["es", "en"] }] }],
+    browserOnly: true, // los programas del equipo (Ollama…) no entienden audio: siempre la IA del navegador
+  },
+  {
     id: "detector", label: t("Detectar idioma"), action: t("Detectar idioma"),
     desc: t("Descubre en qué idioma está escrito un texto."),
     cats: ["language", "understand"], color: "#0891b2", icon: "M10.5 4a6.5 6.5 0 1 0 0.01 0z M15.5 15.5L20 20",
@@ -105,7 +114,7 @@ const AI_USABLE = new Set(["available", "downloadable", "downloading"]);
 async function checkTask(api, timeoutMs, { raw = false } = {}) {
   const cfg = loadConfig();
   let result;
-  if (cfg.provider !== "server") result = await checkAvailability(api, timeoutMs);
+  if (cfg.provider !== "server" || api.browserOnly) result = await checkAvailability(api, timeoutMs);
   else {
     const key = `${cfg.baseUrl}|${cfg.model}|${timeoutMs}`;
     if (!healthCache.has(key)) healthCache.set(key, LocalAI.health(cfg.baseUrl, cfg.model, timeoutMs));
