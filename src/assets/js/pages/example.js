@@ -78,6 +78,14 @@ const EXAMPLES = {
     }],
     custom: true, // flujo propio (runDescriber): texto alternativo + descripción
   },
+  transcriber: {
+    fields: [{ id: "audio", label: t("Tu audio"), type: "audio" }],
+    session: () => ["LanguageModel", {
+      expectedInputs: [{ type: "text", languages: ["es", "en"] }, { type: "audio" }],
+      expectedOutputs: [{ type: "text", languages: ["es", "en"] }],
+    }],
+    custom: true, // flujo propio (runTranscriber): solo con la IA del navegador, por trozos
+  },
   detector: {
     fields: [{ id: "text", label: t("Pega un texto"), type: "textarea", value: "Bonjour tout le monde, comment allez-vous ?" }],
     session: () => ["LanguageDetector", {}],
@@ -381,6 +389,178 @@ async function runDescriber(example, ctx, mode) {
   });
 }
 
+// ---------- Transcribir audio ----------
+// El audio se prepara en el navegador: se pasa a un canal a 16 kHz (lo que necesita una voz) y se corta en
+// trozos de 30 s, porque la IA del navegador solo escucha un rato de una vez. Nunca sale del equipo.
+const AUDIO_RATE = 16000;
+const AUDIO_PIECE_S = 30;
+const AUDIO_MAX_MIN = 15;
+const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+async function prepareAudio(blob) {
+  const data = await blob.arrayBuffer();
+  // decodeAudioData convierte al ritmo del contexto (16 kHz); después se mezclan los canales en uno.
+  const decoded = await new OfflineAudioContext(1, 1, AUDIO_RATE).decodeAudioData(data);
+  const mono = new Float32Array(decoded.length);
+  for (let c = 0; c < decoded.numberOfChannels; c++) {
+    const ch = decoded.getChannelData(c);
+    for (let i = 0; i < ch.length; i++) mono[i] += ch[i] / decoded.numberOfChannels;
+  }
+  return { samples: mono, seconds: decoded.length / AUDIO_RATE };
+}
+
+/** Trozos de AUDIO_PIECE_S segundos, como AudioBuffer (lo que admite la Prompt API). */
+function audioPieces({ samples }) {
+  const size = AUDIO_PIECE_S * AUDIO_RATE;
+  const pieces = [];
+  for (let start = 0; start < samples.length; start += size) {
+    const part = samples.subarray(start, Math.min(start + size, samples.length));
+    if (part.length < AUDIO_RATE / 2 && pieces.length) break; // menos de medio segundo al final: nada que oír
+    const buffer = new AudioBuffer({ length: part.length, numberOfChannels: 1, sampleRate: AUDIO_RATE });
+    buffer.copyToChannel(part, 0);
+    pieces.push(buffer);
+  }
+  return pieces;
+}
+
+// Campo de audio: grabar con el micrófono, elegir un archivo o arrastrarlo. El audio preparado queda en
+// input.prepared ({ samples, seconds }). El valor del campo se queda vacío: en el historial se ve la transcripción.
+function buildAudioField(f) {
+  const wrap = document.createElement("div");
+  wrap.className = "field image-field audio-field";
+  const title = document.createElement("span");
+  title.className = "field-title";
+  title.id = `${f.id}-label`;
+  title.textContent = f.label;
+  const holder = Object.assign(document.createElement("input"), { type: "hidden", id: f.id });
+
+  const rec = Object.assign(document.createElement("button"), { type: "button", className: "btn btn-secondary rec-btn" });
+  const recLabel = document.createElement("span");
+  const setRecLabel = (text) => (recLabel.textContent = text);
+  rec.append(Icons.el("mic", "rec-icon"), recLabel);
+  setRecLabel(t("Grabar con el micrófono"));
+
+  const input = Object.assign(document.createElement("input"), { type: "file", accept: "audio/*", id: `${f.id}-file`, className: "sr-only" });
+  input.setAttribute("aria-describedby", `${f.id}-error`);
+  const drop = document.createElement("label");
+  drop.className = "drop";
+  drop.htmlFor = input.id;
+  drop.append(Icons.el("download", "drop-icon"), Object.assign(document.createElement("strong"), { textContent: t("Elige un audio o arrástralo aquí") }),
+    Object.assign(document.createElement("span"), { className: "muted small", textContent: t("Hasta {n} minutos. No sale de tu equipo.", { n: AUDIO_MAX_MIN }) }));
+
+  const player = Object.assign(document.createElement("audio"), { controls: true, hidden: true, className: "audio-preview" });
+  player.setAttribute("aria-label", f.label);
+  const status = Object.assign(document.createElement("span"), { className: "muted small" });
+  status.setAttribute("aria-live", "polite");
+  const error = Object.assign(document.createElement("span"), { className: "field-error", id: `${f.id}-error` });
+  error.setAttribute("aria-live", "polite");
+
+  let url = null;
+  async function use(blob) {
+    if (!blob || !(blob.type.startsWith("audio/") || blob.type.startsWith("video/"))) {
+      error.textContent = t("Eso no parece un audio. Prueba con un archivo MP3, WAV, M4A u OGG.");
+      return;
+    }
+    try {
+      const audio = await prepareAudio(blob);
+      if (audio.seconds > AUDIO_MAX_MIN * 60) {
+        error.textContent = t("El audio dura más de {n} minutos. Córtalo o elige uno más corto.", { n: AUDIO_MAX_MIN });
+        return;
+      }
+      holder.prepared = audio;
+      if (url) URL.revokeObjectURL(url);
+      url = URL.createObjectURL(blob);
+      player.src = url;
+      player.hidden = false;
+      drop.querySelector("strong").textContent = t("Cambiar audio");
+      error.textContent = "";
+      status.textContent = t("Audio listo: {time}.", { time: clock(audio.seconds) });
+      holder.dispatchEvent(new Event("change", { bubbles: true }));
+    } catch {
+      error.textContent = t("No pudimos abrir ese audio. Prueba con otro.");
+    }
+  }
+  input.addEventListener("change", () => use(input.files[0]));
+  for (const type of ["dragover", "dragenter"]) drop.addEventListener(type, (e) => (e.preventDefault(), drop.classList.add("is-over")));
+  for (const type of ["dragleave", "drop"]) drop.addEventListener(type, () => drop.classList.remove("is-over"));
+  drop.addEventListener("drop", (e) => (e.preventDefault(), use(e.dataTransfer.files[0])));
+
+  // Grabar: el micrófono solo se abre al pulsar y se cierra al parar. La grabación se queda en memoria.
+  let recorder = null;
+  let timer = 0;
+  rec.addEventListener("click", async () => {
+    if (recorder) return recorder.stop();
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+      error.textContent = t("Tu navegador no deja grabar aquí. Sube un archivo de audio.");
+      return;
+    }
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (err) {
+      error.textContent = err?.name === "NotFoundError"
+        ? t("No encontramos ningún micrófono. Conecta uno o sube un archivo.")
+        : t("No nos dejaste usar el micrófono. Permítelo en el candado de la barra de direcciones o sube un archivo.");
+      return;
+    }
+    const parts = [];
+    const started = Date.now();
+    recorder = new MediaRecorder(stream);
+    recorder.addEventListener("dataavailable", (e) => e.data.size && parts.push(e.data));
+    recorder.addEventListener("stop", () => {
+      clearInterval(timer);
+      stream.getTracks().forEach((tr) => tr.stop());
+      const type = recorder.mimeType || "audio/webm";
+      recorder = null;
+      rec.classList.remove("is-recording");
+      rec.setAttribute("aria-pressed", "false");
+      setRecLabel(t("Grabar con el micrófono"));
+      use(new Blob(parts, { type }));
+    });
+    recorder.start();
+    error.textContent = "";
+    rec.classList.add("is-recording");
+    rec.setAttribute("aria-pressed", "true");
+    status.textContent = t("Grabando…");
+    const tick = () => {
+      const s = (Date.now() - started) / 1000;
+      setRecLabel(t("Parar la grabación ({time})", { time: clock(s) }));
+      if (s >= AUDIO_MAX_MIN * 60) recorder?.stop();
+    };
+    tick();
+    timer = setInterval(tick, 1000);
+  });
+  addEventListener("pagehide", () => recorder?.stop());
+
+  const or = Object.assign(document.createElement("span"), { className: "muted small audio-or", textContent: t("o") });
+  wrap.append(title, rec, or, input, drop, player, status, error, holder);
+  return wrap;
+}
+
+async function runTranscriber(example, ctx) {
+  const pieces = audioPieces($("audio").prepared);
+  const PROMPT = "Transcribe este audio palabra por palabra, en el idioma en que se habla. Escribe solo lo que se dice, con puntuación, sin comentarios ni introducción. Si no se oye a nadie hablar, no escribas nada.";
+  const [name, options] = example.session();
+  let wrote = false;
+  for (let i = 0; i < pieces.length; i++) {
+    // Cada trozo va en una copia limpia de la sesión: así la conversación no crece y no se llena la memoria.
+    await Sessions.run(name, options, ctx, async (session) => {
+      ctx.state(pieces.length > 1 ? t("Escuchando: parte {i} de {n}…", { i: i + 1, n: pieces.length }) : t("Escuchando…"));
+      let first = true;
+      const content = [{ type: "text", value: PROMPT }, { type: "audio", value: pieces[i] }];
+      for await (const chunk of session.promptStreaming([{ role: "user", content }], { signal: ctx.signal })) {
+        const text = first ? chunk.trimStart() : chunk;
+        if (!text) continue;
+        if (first && wrote) ctx.append(" "); // los trozos se unen con un espacio: el corte puede caer a mitad de frase
+        first = false;
+        wrote = true;
+        ctx.append(text);
+      }
+    });
+  }
+  if (!wrote) ctx.set(t("No hemos oído a nadie hablar en este audio."));
+}
+
 /** Ejecuta la herramienta con la IA del navegador, usando la sesión precalentada si la hay. */
 function runBrowserTool(example, values, ctx) {
   const [name, options] = example.session(values);
@@ -590,6 +770,7 @@ function buildField(f) {
   if (f.type === "segmented") return buildSegmented(f);
   if (f.type === "checks") return buildChecks(f);
   if (f.type === "image") return buildImageField(f);
+  if (f.type === "audio") return buildAudioField(f);
   const label = document.createElement("label");
   label.className = "field";
   label.append(f.label);
@@ -809,7 +990,7 @@ async function init() {
   const check = await checkTask(api, loadConfig().timeoutSec * 1000);
   checking.remove();
   if (!STATES_USABLE.has(check.state)) {
-    $("problem").append(Help.card(Help.forState(check.state, { tool: displayName(api), message: check.message })));
+    $("problem").append(Help.card(Help.forState(check.state, { tool: displayName(api), message: check.message, browserOnly: api.browserOnly })));
     return;
   }
   form.hidden = false;
@@ -817,7 +998,9 @@ async function init() {
   else setTimeout(() => Markdown.load(), 1500);
   // Precalentar: con el modelo ya descargado, la sesión se prepara mientras la persona escribe.
   // Si cambia una opción (tono, longitud, idiomas…), se prepara la sesión con las nuevas opciones.
-  if (!usesServer() && check.state === "available") {
+  // Las herramientas browserOnly (Transcribir) siempre usan la IA del navegador, aunque se haya elegido un programa.
+  const onServer = usesServer() && !api.browserOnly;
+  if (!onServer && check.state === "available") {
     const current = () => Object.fromEntries(example.fields.map((f) => [f.id, $(f.id).value]));
     const warm = () => Sessions.warm(...example.session(current()));
     (window.requestIdleCallback ?? setTimeout)(warm);
@@ -829,7 +1012,7 @@ async function init() {
     form.addEventListener("click", (e) => e.target.closest(".segmented, .swap") && (clearTimeout(timer), (timer = setTimeout(warm, 400))));
   }
   // Programa del equipo (Ollama): el modelo se carga en memoria mientras la persona escribe.
-  if (usesServer() && check.state === "available") LocalAI.preload(loadConfig().baseUrl, check.model);
+  if (onServer && check.state === "available") LocalAI.preload(loadConfig().baseUrl, check.model);
   if (id === "translator") setupPairNote(form); // en Traducir, el aviso del par de idiomas sustituye al genérico
   else if (check.state === "basic") {
     const note = $("first-time");
@@ -1013,6 +1196,12 @@ async function init() {
         $("image").focus();
         return;
       }
+    } else if (example.fields[0].type === "audio") {
+      if (!$("audio").prepared) {
+        $("audio-error").textContent = t("Graba o elige un audio primero.");
+        form.querySelector(".rec-btn").focus();
+        return;
+      }
     } else if (!$("text").value.trim()) {
       const text = $("text");
       text.setAttribute("aria-invalid", "true");
@@ -1028,7 +1217,8 @@ async function init() {
     stopBtn.focus({ preventScroll: true }); // el botón principal queda desactivado: el foco pasa a "Cancelar"
     ctx.state(t("Pensando…"));
     try {
-      if (id === "describer") await runDescriber(example, ctx, usesServer() ? "server" : "browser");
+      if (id === "transcriber") await runTranscriber(example, ctx);
+      else if (id === "describer") await runDescriber(example, ctx, usesServer() ? "server" : "browser");
       else if (example.custom) await runAnonymizer(example, values, ctx, check.state === "basic" ? "basic" : usesServer() ? "server" : "browser");
       else if (usesServer()) {
         await runLocalTask(id, values, ctx, ctx.signal);

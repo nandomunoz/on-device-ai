@@ -2,7 +2,7 @@
 
 # On-Device AI
 
-**Ocho herramientas de IA que funcionan dentro de tu navegador, con el modelo que ya trae Chrome o con Ollama en tu equipo. Ningún texto sale de tu ordenador.**
+**Nueve herramientas de IA que funcionan dentro de tu navegador, con el modelo que ya trae Chrome o con Ollama en tu equipo. Ningún texto sale de tu ordenador.**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/cover-dark.png">
@@ -21,7 +21,7 @@
 
 ## Qué es
 
-On-Device AI reúne ocho herramientas: preguntar, resumir, escribir, mejorar un texto, traducir, detectar el idioma, tapar datos personales antes de pegarlos en otra IA y describir una foto. Usan la IA que Chrome y Edge de escritorio ya llevan dentro, a través de las APIs `LanguageModel`, `Summarizer`, `Writer`, `Translator` y compañía. Si tu navegador no la tiene, usan un programa de IA en tu ordenador: Ollama, LM Studio o llama.cpp.
+On-Device AI reúne nueve herramientas: preguntar, resumir, escribir, mejorar un texto, traducir, detectar el idioma, tapar datos personales antes de pegarlos en otra IA, describir una foto y pasar un audio a texto. Usan la IA que Chrome y Edge de escritorio ya llevan dentro, a través de las APIs `LanguageModel`, `Summarizer`, `Writer`, `Translator` y compañía. Si tu navegador no la tiene, usan un programa de IA en tu ordenador: Ollama, LM Studio o llama.cpp.
 
 Está pensada para alguien que no sabe qué es un modelo ni una API. Por eso los errores dicen qué hacer en lugar de mostrar el nombre de una excepción, y lo técnico va plegado. Es más lenta que una IA en la nube, y la portada lo dice tal cual: es el precio de que tus textos no viajen a ningún servidor.
 
@@ -75,6 +75,7 @@ Las normas de lenguaje, accesibilidad y código están en [AGENTS.md](AGENTS.md)
 
 - La IA integrada solo existe hoy en Chrome y Edge de escritorio. En el móvil no hay, ni en Android ni en iPhone.
 - No todas las herramientas vienen en todas las versiones de Chrome. La portada lo marca, pero no lo puede arreglar.
+- «Transcribir audio» solo funciona con la IA del navegador: Ollama y los demás programas no entienden audio. Graba o sube hasta 15 minutos, que se transcriben en trozos de 30 segundos; una palabra que caiga justo en el corte puede salir mal.
 - Con la IA del navegador, responder en árabe puede no estar disponible todavía. Con Ollama, sí.
 - Las traducciones al árabe las hizo una IA y las revisó otra. Ninguna persona que hable árabe las ha leído aún.
 

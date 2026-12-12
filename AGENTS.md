@@ -12,7 +12,7 @@ Si dudas entre dos opciones, elige la que entendería tu abuela o tu sobrino a l
 
 ## Qué es la app
 
-Herramientas de IA (preguntar, resumir, escribir, mejorar, traducir, detectar idioma, tapar datos personales y describir fotos) que funcionan **dentro del navegador**, en el propio dispositivo. Nada sale a internet.
+Herramientas de IA (preguntar, resumir, escribir, mejorar, traducir, detectar idioma, tapar datos personales, describir fotos y transcribir audio) que funcionan **dentro del navegador**, en el propio dispositivo. Nada sale a internet.
 
 - Proveedor por defecto: la IA integrada del navegador. `src/assets/js/providers/browser.js` detecta qué API ofrece el navegador y la adapta. Hoy la ofrecen Chrome y Edge de escritorio; si otro navegador añade la suya, se suma un adaptador.
 - Alternativa: un programa de IA en el equipo (Ollama, LM Studio, llama.cpp) con la API compatible con OpenAI (`providers/local.js`).

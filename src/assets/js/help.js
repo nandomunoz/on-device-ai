@@ -12,7 +12,15 @@ const Help = (() => {
   const SERVER_ACTION = { label: t("Usar un programa de mi equipo"), href: "settings.html#h-provider" };
   const SETTINGS_ACTION = { label: t("Abrir Configuración"), href: "settings.html" };
 
-  function forState(state, { tool = t("esta herramienta"), message } = {}) {
+  // browserOnly: la herramienta solo funciona con la IA del navegador (Transcribir audio), así que no se
+  // ofrece usar un programa del equipo como salida.
+  function forState(state, { tool = t("esta herramienta"), message, browserOnly = false } = {}) {
+    const p = stateProblem(state, { tool, message });
+    if (browserOnly) p.steps = p.steps.filter((s) => s.action !== SERVER_ACTION);
+    return p;
+  }
+
+  function stateProblem(state, { tool, message }) {
     const env = BrowserAI.detect();
     tool = t(tool); // por si llega el nombre en español (t() deja igual un texto ya traducido)
     const browser = t(env.browser); // "Navegador desconocido"… se traduce; los nombres propios se quedan igual

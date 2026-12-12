@@ -76,7 +76,7 @@ function disableCard(a, api, result) {
   a.querySelector(".card-status").append(fix);
   a.addEventListener("click", (e) => {
     e.preventDefault();
-    Help.open(Help.forState(result.state, { tool: displayName(api), message: result.message }));
+    Help.open(Help.forState(result.state, { tool: displayName(api), message: result.message, browserOnly: api.browserOnly }));
   });
 }
 
@@ -131,8 +131,15 @@ async function main() {
   }
 
   if (usesServer()) {
-    const problem = Help.forState(states[0], { message: results[0].message });
-    showBanner(states[0] === "no-model" ? "partial" : "fail", problem.title, problem);
+    // El aviso habla del programa: las herramientas que solo van con el navegador (browserOnly) no cuentan.
+    const i = results.findIndex((r, k) => !APIS[k].browserOnly);
+    if (results[i].state === "available") {
+      // El programa va bien: lo que falte es de las herramientas de solo navegador, y su tarjeta lo explica.
+      showBanner("partial", t("Todo listo: puedes usar las {n} herramientas.", { n: ready }), null);
+      return;
+    }
+    const problem = Help.forState(states[i], { message: results[i].message });
+    showBanner(states[i] === "no-model" ? "partial" : "fail", problem.title, problem);
     return;
   }
   const fixable = states.filter((s) => s === "downloadable" || s === "downloading").length;

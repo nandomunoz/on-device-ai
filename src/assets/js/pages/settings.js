@@ -81,7 +81,7 @@
   // ---------- Descarga de modelos del navegador ----------
   function createOptions(api) {
     const cfg = loadConfig();
-    if (api.id === "describer") return { ...api.args[0] };
+    if (api.id === "describer" || api.id === "transcriber") return { ...api.args[0] };
     switch (api.global) {
       case "LanguageModel":
         return { expectedInputs: [{ type: "text", languages: ["en", "es"] }], expectedOutputs: [{ type: "text", languages: [cfg.outputLanguage] }] };
@@ -153,10 +153,10 @@
         let action = badge(state);
         if (!READY(state) && !FIXABLE(state) && state !== "pending") {
           action = h("button", { type: "button", class: "btn btn-secondary btn-sm why" }, t("¿Por qué?"));
-          action.addEventListener("click", () => Help.open(Help.forState(state, { tool: displayName(api), message: results[i].message })));
+          action.addEventListener("click", () => Help.open(Help.forState(state, { tool: displayName(api), message: results[i].message, browserOnly: api.browserOnly })));
         }
         if (READY(state)) action = h("a", { class: "btn btn-secondary btn-sm", href: `example.html?api=${api.id}` }, t("Abrir"));
-        else if (FIXABLE(state) && !usesServer()) {
+        else if (FIXABLE(state) && (!usesServer() || api.browserOnly)) {
           action = h("button", { type: "button", class: "btn btn-primary btn-sm" }, t("Descargar"));
           action.addEventListener("click", () => downloadFromRow(api, action));
         }
