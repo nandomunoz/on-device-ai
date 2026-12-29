@@ -331,7 +331,7 @@ const FAQ = [
   },
   {
     id: "es-seguro-pegar-datos", topic: "privacy", q: t("¿Es seguro pegar mis datos personales?"),
-    a: t("Aquí sí, porque nada sale de tu ordenador. Donde hay que tener cuidado es al pegarlos en IA de internet como ChatGPT.\n\nPara eso tienes «Tapar datos personales»: quita tus datos antes de copiar el texto a otra IA."),
+    a: t("Aquí sí, porque tus textos no salen de tu ordenador. Donde hay que tener cuidado es al pegarlos en IA de internet como ChatGPT.\n\nPara eso tienes «Tapar datos personales»: quita tus datos antes de copiar el texto a otra IA."),
     actions: [tool("anonymizer", t("Abrir Tapar datos"))],
     keys: t("seguro datos personales dni banco contraseña peligro"),
   },
