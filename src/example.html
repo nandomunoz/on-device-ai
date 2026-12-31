@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <!-- Aquí se escriben textos privados: solo se ejecuta código propio, sin analítica. connect-src queda abierto porque la dirección del programa de IA la elige cada persona. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' blob: http: https:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>On-Device AI</title>
   <meta name="description" content="Usa una herramienta de IA en tu navegador, sin enviar tus textos a internet." data-i18n-attr="content">
@@ -58,13 +60,7 @@
   <script src="assets/js/help.js"></script>
   <script src="assets/js/markdown.js"></script>
   <script src="assets/js/pages/example.js"></script>
-  <script>
-    if ("serviceWorker" in navigator) {
-      addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(console.error));
-    }
-  </script>
+  <script src="assets/js/sw-register.js"></script>
   <script src="assets/js/nav.js"></script>
-  <!-- Cloudflare Web Analytics: cuenta visitas sin cookies. Se explica en https://nandomunoz.com/privacidad/ -->
-  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "55fcee8c36a04be1a109143abdf4fd49"}'></script>
 </body>
 </html>
