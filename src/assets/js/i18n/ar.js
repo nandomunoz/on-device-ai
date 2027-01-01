@@ -252,7 +252,7 @@ I18N.add("ar", {
   "Dirección IP": "عنوان IP",
   "Direcciones MAC, identificadores, servidores internos o cuentas de la nube": "عناوين MAC والمعرّفات والخوادم الداخلية أو الحسابات السحابية",
   "Direcciones web completas": "عناوين الويب الكاملة",
-  "Diseñado con LUZ": "صُمّم باستخدام LUZ",
+  "Sigue las reglas de LUZ": "يتبع قواعد تصميم LUZ",
   "dispositivo on device equipo propio nube": "جهاز محلي حاسوب خاص سحابه",
   "Divide el texto en partes más cortas y usa la herramienta con cada una.": "قسّم النص إلى أجزاء أقصر واستخدم الأداة مع كل جزء.",
   "Divide el texto en partes y úsalas de una en una.": "قسّم النص إلى أجزاء واستخدمها واحدًا تلو الآخر.",

@@ -781,7 +781,7 @@ I18N.add("en", {
   "Yo me meto en internet, ¿qué es Chrome?": "I just go on the internet. What is Chrome?",
   "Web del autor": "Author site",
   "Sistema de diseño LUZ": "LUZ design system",
-  "Diseñado con LUZ": "Design with LUZ",
+  "Sigue las reglas de LUZ": "Follows the LUZ design rules",
   "Licencia MIT": "MIT License",
   "Privacidad": "Privacy",
   "Instalar": "Install",
