@@ -193,7 +193,7 @@ ${col("Ayuda", [
   ["./#quienes-somos", "Quiénes somos"],
   ["./#tools", "Todas las herramientas"],
 ])}
-</div><p class="footer-bottom">© <span data-year>${new Date().getFullYear()}</span> <bdi><a title="${esc(t("Web del autor"))}" href="https://nandomunoz.com/">Nando Muñoz</a></bdi> · <bdi><a title="${esc(t("Sistema de diseño LUZ"))}" href="https://luzds.com/">${esc(t("Diseñado con LUZ"))}</a></bdi> · <bdi><a title="${esc(t("Licencia MIT"))}" href="https://opensource.org/licenses/MIT">MIT</a></bdi> · <bdi><a href="${PRIVACY[document.documentElement.lang.slice(0, 2)] ?? PRIVACY.es}">${esc(t("Privacidad"))}</a></bdi></p></footer>`;
+</div><p class="footer-bottom">© <span data-year>${new Date().getFullYear()}</span> <bdi><a title="${esc(t("Web del autor"))}" href="https://nandomunoz.com/">Nando Muñoz</a></bdi> · <bdi><a title="${esc(t("Sistema de diseño LUZ"))}" href="https://luzds.com/">${esc(t("Sigue las reglas de LUZ"))}</a></bdi> · <bdi><a title="${esc(t("Licencia MIT"))}" href="https://opensource.org/licenses/MIT">MIT</a></bdi> · <bdi><a href="${PRIVACY[document.documentElement.lang.slice(0, 2)] ?? PRIVACY.es}">${esc(t("Privacidad"))}</a></bdi></p></footer>`;
       }
     },
   );
